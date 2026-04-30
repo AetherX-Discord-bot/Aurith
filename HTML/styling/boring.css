@@ -1,0 +1,14 @@
+profile-title {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+avatar {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+}
+.label {
+  font-weight: bold;
+  color: #333;
+}
