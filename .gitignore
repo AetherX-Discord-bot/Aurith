@@ -5,5 +5,7 @@ _AMPBackupManifest.ampjson
 .trash
 venv
 __pycache__
-dependents/__pycache__
-commands/__pycache__
+dependents/__pycache__/*
+commands/__pycache__/*
+plugins/auth/__pycache__/*
+
