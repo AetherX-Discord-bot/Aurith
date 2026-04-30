@@ -3,3 +3,7 @@ database.db
 rp_database.db
 _AMPBackupManifest.ampjson
 .trash
+venv
+__pycache__
+dependents/__pycache__
+commands/__pycache__

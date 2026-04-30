@@ -14,6 +14,9 @@ Chat
 Post with body as
 room to message|message
 
+Recieve with
+username|message|room
+
 Funtum (aurorachat Wii U dev) — 09:35
 I found these after quickly skimming through the .3dsx file
 http://104.236.25.60:6767/api/signup

@@ -1,43 +1,52 @@
 from types import NotImplementedType
+import os
 
 import requests
 
-token = None
-ptoken = None
-atoken = None
-API_URL = "http://104.236.25.60:6767/api/"
-def v6send_request(payload, type, pocki=1):
+token = None  # bot token in general
+ptoken = None  # personal account token
+atoken = None  # alias token
+API_URL = os.getenv("V6_API_URL") or os.getenv("v6_api_url") or "http://104.236.25.60:6767/api/"
+
+def v6send_request(payload, req_type, auth_slot=1):
     global token, ptoken, atoken
-    pocki2 = None
+    auth_token = None
 
     try:
-        if not type in ['login', 'signup']:
-            try:
-                if pocki == 2 and ptoken:
-                    pocki2 = ptoken
-                elif pocki == 1 and token:
-                    pocki2 = token
-                elif pocki == 3 and atoken:
-                    pocki2 = atoken
-                else:
-                    if token:
-                        pocki2 = token
-                    elif ptoken:
-                        pocki2 = ptoken
-                    elif atoken:
-                        pocki2 = atoken
-                    else:
-                        print("NO TOKENS!!!!!!!!!!!!!!!!")
-                        pass
-                return requests.post(f"{API_URL}{type}", data=payload, headers={'User-Agent': 'Aurith', 'auth': pocki, 'Content-type': 'text/plain'}, timeout=1)
-            except:
-                pass
-        else:
-            return requests.post(f"{API_URL}{type}", data=payload, headers={'User-Agent': 'Aurith', 'Content-type': 'text/plain'}, timeout=5)
+        if req_type not in ['login', 'signup']:
+            if auth_slot == 2 and ptoken:
+                auth_token = ptoken
+            elif auth_slot == 3 and atoken:
+                auth_token = atoken
+            elif auth_slot == 1 and token:
+                auth_token = token
+            else:
+                auth_token = token or ptoken or atoken
+
+            if not auth_token:
+                print("NO TOKENS available for V6 request")
+                return None
+
+            return requests.post(
+                f"{API_URL}{req_type}",
+                data=payload,
+                headers={
+                    'User-Agent': 'Aurith',
+                    'auth': auth_token,
+                    'Content-type': 'text/plain'
+                },
+                timeout=1
+            )
+
+        return requests.post(
+            f"{API_URL}{req_type}",
+            data=payload,
+            headers={'User-Agent': 'Aurith', 'Content-type': 'text/plain'},
+            timeout=5
+        )
     except Exception as e:
-        print(e)
-    except:
-        pass
+        print(f"V6 request failed: {e}")
+        return None
 
 def settoken(pocki=None, pocki2=1):
     try:
@@ -56,13 +65,13 @@ def settoken(pocki=None, pocki2=1):
                 ptoken = None
             elif pocki2 == 3:
                 atoken = None
+
         if pocki2 == 1:
             return token
         elif pocki2 == 2:
             return ptoken
         elif pocki2 == 3:
             return atoken
-        else:
-            return None
+        return None
     except Exception:
         return None
