@@ -1,5 +1,6 @@
 from dependants.reply import reply
 import sqlite3
+import asyncio
 
 
 COMMAND = "profile"
@@ -7,7 +8,7 @@ DISPLAY = "profile {username}"
 ARGS = True
 INFO = "View the profile of another user"
 
-def run(ctx, full):
+async def run(ctx, full):
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
     # /profile Lmutt090
@@ -22,7 +23,7 @@ def run(ctx, full):
     user = cursor.fetchone()
     if user:
         if user[12] == 1:
-            reply('This user has been banned from Aurith')
+            await reply('This user has been banned from Aurith'))
             conn.close()
             return
         profile = None
@@ -71,9 +72,9 @@ def run(ctx, full):
                 else:
                     profile = f"{musername}'s profile:\nStatus: Veteran"
         if profile:
-            reply(profile)
+            await reply(profile))
         else:
-            reply(f"{musername}'s profile doesn't exist")
+            await reply(f"{musername}'s profile doesn't exist")
     else:
-        reply("No profile found.")
+        await reply("No profile found.")
     conn.close()

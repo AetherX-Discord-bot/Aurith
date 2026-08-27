@@ -2,6 +2,7 @@ from dependants.reply import reply
 import sqlite3
 import os
 from plugins.manager import get_plugin_manager
+import asyncio
 
 COMMAND = "at plugins"
 HIDDEN = True
@@ -37,18 +38,18 @@ def _is_user_owner(username):
         return False
     return bool(row[10])  # owner field
 
-def run(ctx):
+async def run(ctx):
     try:
         # Check if user is owner
         username = ctx.get('username', '')
         if not _is_user_owner(username):
-            reply("You don't have permission to view plugin information.")
+            await reply("You don't have permission to view plugin information.")
             return
 
         # Get list of plugins
         plugins_dir = os.path.join(os.getcwd(), 'plugins')
         if not os.path.exists(plugins_dir):
-            reply("No plugins directory found.")
+            await reply("No plugins directory found.")
             return
 
         plugin_names = []
@@ -58,14 +59,14 @@ def run(ctx):
                 plugin_names.append(item)
 
         if not plugin_names:
-            reply("No plugins found.")
+            await reply("No plugins found.")
             return
 
         # Display plugin information
-        reply(f"Found {len(plugin_names)} plugins:")
+        await reply(f"Found {len(plugin_names)} plugins:")
         for plugin_name in sorted(plugin_names):
             enabled_status = "Enabled" if plugin_manager.is_plugin_enabled(plugin_name) else "Disabled"
-            reply(f"\n--- {plugin_name.upper()} ({enabled_status}) ---")
+            await reply(f"\n--- {plugin_name.upper()} ({enabled_status}) ---")
 
             # Try to read INFO file
             info_file = os.path.join(plugins_dir, plugin_name, 'INFO')
@@ -74,13 +75,13 @@ def run(ctx):
                     with open(info_file, 'r') as f:
                         info_content = f.read().strip()
                         if info_content:
-                            reply(f"INFO: {info_content}")
+                            await reply(f"INFO: {info_content}")
                         else:
-                            reply("INFO: (empty)")
+                            await reply("INFO: (empty)")
                 except Exception as e:
-                    reply(f"INFO: Error reading file - {e}")
+                    await reply(f"INFO: Error reading file - {e}")
             else:
-                reply("INFO: No info file")
+                await reply("INFO: No info file")
 
             # Try to read DEVS file
             devs_file = os.path.join(plugins_dir, plugin_name, 'DEVS')
@@ -89,14 +90,14 @@ def run(ctx):
                     with open(devs_file, 'r') as f:
                         devs_content = f.read().strip()
                         if devs_content:
-                            reply(f"DEVS: {devs_content}")
+                            await reply(f"DEVS: {devs_content}")
                         else:
-                            reply("DEVS: (empty)")
+                            await reply("DEVS: (empty)")
                 except Exception as e:
-                    reply(f"DEVS: Error reading file - {e}")
+                    await reply(f"DEVS: Error reading file - {e}")
             else:
-                reply("DEVS: No devs file")
+                await reply("DEVS: No devs file")
 
     except Exception as e:
         print(f"An error occurred while running the plugins command: {e}")
-        reply("An error occurred while retrieving plugin information. Please try again later.")
+        await reply("An error occurred while retrieving plugin information. Please try again later.")

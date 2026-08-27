@@ -1,22 +1,22 @@
-try:
-    import os
-    import sqlite3
-    from pathlib import Path
-    import threading
-    import time
-    import socket
-    import hashlib
-    import base64
-    from collections import defaultdict, deque
-    from dotenv import load_dotenv
-    from dependants.reply import reply, set_message_sender
-    from dependants.webserver import start_web
-    from dependants.consolechat import console_input_loop
-    from dependants.loader import loader
-    from plugins.manager import load_plugins, get_plugin_manager
-except Exception:
-    print("Failed to import required items")
-    return
+
+import os
+import sqlite3
+from pathlib import Path
+import threading
+import time
+import socket
+import hashlib
+import base64
+from dependants.wsmanager import get_connection
+import asyncio
+from collections import defaultdict, deque
+from dotenv import load_dotenv
+from dependants.reply import reply
+from dependants.webserver import start_web
+from dependants.consolechat import console_input_loop
+from dependants.loader import loader
+from plugins.manager import load_plugins, get_plugin_manager
+
 load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = str(BASE_DIR / "database.db")
@@ -38,13 +38,14 @@ def get_configured_credentials():
         or os.getenv("PASSWORD")
         or ""
     ).strip()
-    print("Gay sex")
+    print("Gay sex1")
     return username, password
 
 CONFIG = {
     "webonly": False,
     "username": get_configured_credentials()[0] or "default_bot",
     "password": get_configured_credentials()[1] or "default_password",
+    "server": "startendo.org:7071",
 }
 
 console_thread = None
@@ -53,12 +54,23 @@ db_lock = threading.Lock()
 run_event = threading.Event()
 # plugin_manager = get_plugin_manager()
 
+# ------------------ Message ITEMS -----------------
+
+def dissectmessage(originalmessage):
+    parts = originalmessage.split("|")
+    ctx = {
+        "type": parts[0],
+        "username": parts[1],
+        "message": parts[2],
+    }
+    return ctx
+
 # -------------------- COMMANDS --------------------
 
 commands = []
 commands = loader()
 
-def handle_message(content, ctx):
+async def handle_message(content, ctx):
     msg = content.lower().strip()
     if msg.startswith("/"):
         msg = msg[1:]
@@ -70,9 +82,9 @@ def handle_message(content, ctx):
                         if getattr(cmd, "ARGS", False):
                             msg = content.strip()
                             msg = msg[1:]
-                            cmd.run(ctx, msg)
+                            await cmd.run(ctx, msg)
                         else:
-                            cmd.run(ctx)
+                            await cmd.run(ctx)
                         return
 
     # try:
@@ -81,10 +93,11 @@ def handle_message(content, ctx):
         # print(f"Plugin message handling error: {e}")
 
 # -------------------- BOT START --------------------
-def start_bot():
+async def start_bot():
     print("Starting bot...")
 
     global conn, cursor
+    ws = await get_connection()
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     cursor = conn.cursor()
     cursor.execute('''CREATE TABLE IF NOT EXISTS users (
@@ -131,23 +144,37 @@ def start_bot():
     conn.commit()
     web = start_web()
     if CONFIG.get("webonly"):
-        reply("Aurith is online in web-only mode!", CONFIG)
+        await reply("Aurith is online in web-only mode!", CONFIG)
         print("Web server running (web-only mode). Press Ctrl+C to stop.")
         try:
             while True:
                 time.sleep(1)
         except KeyboardInterrupt:
-            reply("Aurith shutting down (web-only mode)", CONFIG)
+            await reply("Aurith shutting down (web-only mode)", CONFIG)
         return
 
     # -------------------- THREADS --------------------
     run_event.set()
 
     try:
-        plugin_manager = load_plugins()
-        print("Loaded and started plugins:", plugin_manager.get_available_plugins())
-    except Exception as e:
-        print(f"Failed to load plugins: {e}")
+        await ws.send(f"login|{CONFIG.get('username')}|{CONFIG.get('password')}|\n")
+        await ws.send("join|bots|\n")
+        await reply("Aurith is online")
+        while True:
+            gubbi = await ws.recv()
+            if gubbi.startswith("msg"):
+                ctx = dissectmessage(gubbi)
+                if ctx:
+                    print(f"{ctx.get('username')}: {ctx.get('message')}")
+                    await handle_message(ctx.get("message"), ctx)
+            else:
+                print("Unknown")
+                print(gubbi)
+    except ConnectionRefusedError:
+        print("Could not connect to server. Is it running?")
+    
+    print("Restarting soon")
+    return
 
 if __name__ == "__main__":
-    start_bot()
+    asyncio.run(start_bot())

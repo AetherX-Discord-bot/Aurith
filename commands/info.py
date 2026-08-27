@@ -2,6 +2,7 @@ from dependants.reply import reply
 from dotenv import load_dotenv
 from pathlib import Path
 import os
+import asyncio
 
 load_dotenv(dotenv_path=Path(os.getcwd()) / ".env")
 
@@ -16,7 +17,7 @@ CONFIG = {
     "credits": os.getenv("credits") or None
 }
 
-def run(ctx):
+async def run(ctx):
     try:
         message = f"Bot: {CONFIG['username']}'s information"
         if CONFIG['owner']:
@@ -29,7 +30,7 @@ def run(ctx):
             message += f"\nCredits: {CONFIG['credits']}"
         if not any([CONFIG['owner'], CONFIG['info'], CONFIG['website'], CONFIG['credits']]):
             message += "\nThere IS no information available for this bot... what losers made this bot?"
-        reply(message)
+        await reply(message))
     except Exception as e:
         print(f"An error occurred while running the command: {e}")
-        reply("An error occurred while running the command. Please try again later.")
+        await reply("An error occurred while running the command. Please try again later.")

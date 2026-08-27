@@ -1,4 +1,5 @@
 from dependants.reply import reply
+import asyncio
 
 # This is your command information
 COMMAND = "at hello"
@@ -8,6 +9,6 @@ ARGS = True
 DISPLAY = "at hello [anything goes here :3]"
 # COMMANDS = ['at hello', 'at hi']
 
-def run(ctx, full):
-    reply("Hello, I'm Dr. ****")
-    reply(f"I recived {ctx} and {full} from new-bot.py")
+async def run(ctx, full):
+    await reply("Hello, I'm Dr. Sex")
+    await reply(f"I recived {ctx} and {full} from new-bot.py")

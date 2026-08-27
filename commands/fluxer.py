@@ -1,7 +1,8 @@
 from dependants.reply import reply
+import asyncio
 
 COMMAND = "fluxer"
 HIDDEN = True
 
-def run(ctx):
-    reply("Join our fluxer server here! https://fluxer.gg/DNtGUWtr")
+async def run(ctx):
+    await reply("Join our fluxer server here! https://fluxer.gg/DNtGUWtr")

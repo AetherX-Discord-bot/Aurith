@@ -2,6 +2,7 @@ from dependants.reply import reply
 import sqlite3
 import os
 from plugins.manager import get_plugin_manager
+import asyncio
 
 COMMAND = "at plugin"
 ARGS = True
@@ -51,7 +52,7 @@ def _find_plugin_name(plugin_name):
     return None
 
 
-def run(ctx, full):
+async def run(ctx, full):
     try:
         username = ctx.get('username', '')
         if not _is_user_owner(username):

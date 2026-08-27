@@ -2,18 +2,19 @@ from dependants.reply import reply
 import sqlite3
 import time
 import hashlib
+import asyncio
 
 COMMAND = "at byehex:3"
 HIDDEN = True
 INFO = "Regenerates the pointless hex for every user in the database."
 
-def run(ctx):
+async def run(ctx):
     try:
         username = ctx.get('username')
 
         # hard permission gate (because apparently trust is fragile)
         if username != "Lmutt090":
-            reply("You are not Lmutt090. Access denied. Try again never... because fuck you :3")
+            await reply("You are not Lmutt090. Access denied. Try again never... because fuck you :3")
             return
 
         conn = sqlite3.connect('database.db')
@@ -22,7 +23,7 @@ def run(ctx):
         users = cursor.execute("SELECT AUusername FROM users").fetchall()
 
         if not users:
-            reply("No users found. Empty database. Sad owo.")
+            await reply("No users found. Empty database. Sad owo.")
             conn.close()
             return
 
@@ -42,7 +43,7 @@ def run(ctx):
         conn.commit()
         conn.close()
 
-        reply(f"All {updated_count} hex values have been reset... why not")
+        await reply(f"All {updated_count} hex values have been reset... why not")
 
     except Exception as e:
         print(f"An error occurred during hex regeneration: {e}")
