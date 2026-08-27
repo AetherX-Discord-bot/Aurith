@@ -26,5 +26,4 @@ def run(ctx):
             msg += f"/{trigger} - {desc}\n"
 
     # now send the message using your reply function or print
-    print(f"[HELP] Requested by {ctx['username']}:")
-    print(msg)
+    reply(msg)

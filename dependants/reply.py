@@ -1,48 +1,20 @@
-from dependants.request import send_request
-import os
-from dotenv import load_dotenv
-from pathlib import Path
+message_sender = None
 
-# Load .env from the directory the script is run from
-load_dotenv(dotenv_path=Path(os.getcwd()) / ".env")
 
-CONFIG = {
-    "owner": os.getenv("owner") or "default_owner",
-    "username": os.getenv("username") or "default_bot",
-    "password": os.getenv("password") or "default_pass",
-    "rawchat_key": os.getenv("rawchat_key") or None,
-    "platform": "BOT",
-}
+def set_message_sender(sender):
+    global message_sender
+    message_sender = sender
 
-def reply(text, consolechat=False, raw=False):
-    if CONFIG.get("rawchat_key"):
-        if raw:
-            payload = {
-                "cmd": "RAWCHAT",
-                "rawkey": CONFIG["rawchat_key"],
-                "content": f'{text}',
-                "platform": CONFIG["platform"]
-            }
-        elif consolechat:
-            payload = {
-                "cmd": "RAWCHAT",
-                "rawkey": CONFIG["rawchat_key"],
-                "content": f'~Aurith\'s Dev~ {CONFIG["owner"]}: {text}',
-                "platform": CONFIG["platform"]
-            }
-        else:
-            payload = {
-                "cmd": "RAWCHAT",
-                "rawkey": CONFIG["rawchat_key"],
-                "content": f'~Bot~ {CONFIG["username"]}: {text}',
-                "platform": CONFIG["platform"]
-            }
+
+def reply(text, alias=1):
+    if message_sender:
+        try:
+            message_sender(text, alias)
+        except Exception as e:
+            print(f"[REPLY] message sender failed: {e}")
     else:
-        payload = {
-            "cmd": "CHAT",
-            "content": text,
-            "username": CONFIG["username"],
-            "password": CONFIG["password"],
-            "platform": CONFIG["platform"]
-        }
-    send_request(payload)
+        print(f"[REPLY] {text}")
+
+
+def changeroom(pocki):
+    return

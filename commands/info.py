@@ -12,18 +12,23 @@ CONFIG = {
     "owner": os.getenv("owner") or None,
     "username": os.getenv("username") or "bot",
     "info": os.getenv("info") or None,
-    "website": os.getenv("website") or None
+    "website": os.getenv("website") or None,
+    "credits": os.getenv("credits") or None
 }
 
 def run(ctx):
     try:
-        message = f"{CONFIG['username']} information"
+        message = f"Bot: {CONFIG['username']}'s information"
         if CONFIG['owner']:
-            message += f"{CONFIG['username']} is owned by {CONFIG['owner']}"
+            message += f"\n{CONFIG['username']} is owned by {CONFIG['owner']}"
         if CONFIG['info']:
-            message += CONFIG['info']
+            message += f"\n{CONFIG['info']}"
         if CONFIG['website']:
-            message += CONFIG['website']
+            message += f"\n{CONFIG['website']}"
+        if CONFIG['credits']:
+            message += f"\nCredits: {CONFIG['credits']}"
+        if not any([CONFIG['owner'], CONFIG['info'], CONFIG['website'], CONFIG['credits']]):
+            message += "\nThere IS no information available for this bot... what losers made this bot?"
         reply(message)
     except Exception as e:
         print(f"An error occurred while running the command: {e}")

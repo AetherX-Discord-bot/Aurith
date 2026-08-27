@@ -1,0 +1,153 @@
+try:
+    import os
+    import sqlite3
+    from pathlib import Path
+    import threading
+    import time
+    import socket
+    import hashlib
+    import base64
+    from collections import defaultdict, deque
+    from dotenv import load_dotenv
+    from dependants.reply import reply, set_message_sender
+    from dependants.webserver import start_web
+    from dependants.consolechat import console_input_loop
+    from dependants.loader import loader
+    from plugins.manager import load_plugins, get_plugin_manager
+except Exception:
+    print("Failed to import required items")
+    return
+load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
+DB_PATH = str(BASE_DIR / "database.db")
+conn = None
+cursor = None
+
+def get_configured_credentials():
+    username = (
+        os.getenv("BOT_USERNAME")
+        or os.getenv("BOT_USER")
+        or os.getenv("username")
+        or os.getenv("USERNAME")
+        or ""
+    ).strip()
+    password = (
+        os.getenv("BOT_PASSWORD")
+        or os.getenv("BOT_PASS")
+        or os.getenv("password")
+        or os.getenv("PASSWORD")
+        or ""
+    ).strip()
+    print("Gay sex")
+    return username, password
+
+CONFIG = {
+    "webonly": False,
+    "username": get_configured_credentials()[0] or "default_bot",
+    "password": get_configured_credentials()[1] or "default_password",
+}
+
+console_thread = None
+db_lock = threading.Lock()
+
+run_event = threading.Event()
+# plugin_manager = get_plugin_manager()
+
+# -------------------- COMMANDS --------------------
+
+commands = []
+commands = loader()
+
+def handle_message(content, ctx):
+    msg = content.lower().strip()
+    if msg.startswith("/"):
+        msg = msg[1:]
+        for cmd in commands:
+            triggers = getattr(cmd, "COMMANDS", [getattr(cmd, "COMMAND", None)])
+            if triggers:
+                for trigger in triggers:
+                    if msg.startswith(trigger): 
+                        if getattr(cmd, "ARGS", False):
+                            msg = content.strip()
+                            msg = msg[1:]
+                            cmd.run(ctx, msg)
+                        else:
+                            cmd.run(ctx)
+                        return
+
+    # try:
+        # plugin_manager.handle_message(content, ctx)
+    # except Exception as e:
+        # print(f"Plugin message handling error: {e}")
+
+# -------------------- BOT START --------------------
+def start_bot():
+    print("Starting bot...")
+
+    global conn, cursor
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    cursor = conn.cursor()
+    cursor.execute('''CREATE TABLE IF NOT EXISTS users (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        AUusername TEXT UNIQUE,
+                        Discordusername TEXT UNIQUE,
+                        bio TEXT,
+                        friend_code_3ds INTEGER,
+                        messages_sent INTEGER DEFAULT 0,
+                        display TEXT,
+                        badges TEXT DEFAULT '',
+                        email TEXT,
+                        can_assign_badges INTEGER DEFAULT 0,
+                        owner BOOLEAN DEFAULT 0,
+                        pointless_hexadecimal TEXT UNIQUE,
+                        banned BOOLEAN DEFAULT 0,
+                        read_only BOOLEAN DEFAULT 0,
+                        user_token TEXT UNIQUE
+                    )''')
+    cursor.execute('''CREATE TABLE IF NOT EXISTS tokens (
+                        TOKEN TEXT PRIMARY KEY UNIQUE,
+                        developer TEXT UNIQUE,
+                        bypass_rate_limit INTEGER DEFAULT 0,
+                        write INTEGER DEFAULT 0,
+                        read_email INTEGER DEFAULT 0,
+                        last_used INTEGER DEFAULT 0
+                    )''')
+    cursor.execute('''CREATE TABLE IF NOT EXISTS internalsettings (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        setting_name TEXT UNIQUE,
+                        setting_value TEXT
+                    )''')
+    cursor.execute('''CREATE TABLE IF NOT EXISTS pokemen (
+                        staff TEXT UNIQUE,
+                        rarity integer,
+                        description TEXT
+                    )''')
+    cursor.execute('''CREATE TABLE IF NOT EXISTS pokemen_inventory (
+                        user TEXT UNIQUE,
+                        staff TEXT DEFAULT '{}',
+                        last_hunt INTEGER DEFAULT 0
+                    )''')
+
+    conn.commit()
+    web = start_web()
+    if CONFIG.get("webonly"):
+        reply("Aurith is online in web-only mode!", CONFIG)
+        print("Web server running (web-only mode). Press Ctrl+C to stop.")
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            reply("Aurith shutting down (web-only mode)", CONFIG)
+        return
+
+    # -------------------- THREADS --------------------
+    run_event.set()
+
+    try:
+        plugin_manager = load_plugins()
+        print("Loaded and started plugins:", plugin_manager.get_available_plugins())
+    except Exception as e:
+        print(f"Failed to load plugins: {e}")
+
+if __name__ == "__main__":
+    start_bot()

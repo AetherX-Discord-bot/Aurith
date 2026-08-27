@@ -10,15 +10,20 @@ INFO = "View the profile of another user"
 def run(ctx, full):
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
-    musername = full[8:].strip()
-    if not musername:
-        musername = ctx.username
+    # /profile Lmutt090
+    parts = full.split(maxsplit=1)
+
+    if len(parts) > 1:
+        musername = parts[1].strip()
+    else:
+        musername = ctx["username"]   # or ctx.get("username")
 
     cursor.execute("SELECT * FROM users WHERE AUusername=?", (musername,))
     user = cursor.fetchone()
     if user:
         if user[12] == 1:
             reply('This user has been banned from Aurith')
+            conn.close()
             return
         profile = None
         if user[6]:

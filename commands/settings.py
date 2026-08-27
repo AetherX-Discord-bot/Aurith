@@ -7,12 +7,13 @@ DISPLAY = "at set {bio/display/fc} {value}"
 ARGS = True
 
 def run(ctx, full):
-    username = ctx.username
+    username = ctx["username"]
+    ihatepeople = True
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
     if full.lower().strip().startswith("at set bio "):
         bio = full[11:].strip()
-        if ctx.platform:
+        if ihatepeople:
             exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
             if exists:
                 if exists[12] == 1 or exists[13] == 1:
@@ -40,7 +41,7 @@ def run(ctx, full):
         if len(fc_digits) != 12:
             reply("Friend code must contain exactly 12 digits (format ####-####-####). Please try again.")
         else:
-            if ctx.platform:
+            if ihatepeople:
                 exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
                 if exists:
                     if exists[12] == 1 or exists[13] == 1:
@@ -70,7 +71,7 @@ def run(ctx, full):
                     reply("You must register first!")
     elif full.lower().strip().startswith("at set display "):
         new_name = full[15:].strip()
-        if ctx.platform:
+        if ihatepeople:
             exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
             if exists:
                 if exists[12] == 1 or exists[13] == 1:

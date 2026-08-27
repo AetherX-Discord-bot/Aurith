@@ -5,10 +5,10 @@ COMMAND = "register"
 INFO = "Register an account with Aurith."
 
 def run(ctx):
-    username = ctx.username
+    username = ctx["username"]
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
-    if ctx.platform not in ["Discord", "Fluxer"]:
+    if "stink" not in ["Discord", "Fluxer"]:
         exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
         if exists:
             reply("You are already registered!")
