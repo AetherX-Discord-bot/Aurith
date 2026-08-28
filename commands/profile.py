@@ -72,9 +72,9 @@ async def run(ctx, full):
                 else:
                     profile = f"{musername}'s profile:\nStatus: Veteran"
         if profile:
-            await reply(f"{profile} [You can view their profile on the website at https://aurith.net/{musername}]")
+            await reply(f"{profile} [You can view their profile on the website at https://aurith.net/user/{musername}]")
         else:
-            await reply(f"{musername}'s profile doesn't exist")
+            await reply(f"{musername} didnt setup a profile yet... @ them 200 times")
     else:
-        await reply("No profile found.")
+        await reply("User is not registered.")
     conn.close()
