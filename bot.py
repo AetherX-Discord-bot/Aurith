@@ -158,7 +158,7 @@ async def start_bot():
 
     try:
         await ws.send(f"login|{CONFIG.get('username')}|{CONFIG.get('password')}|\n")
-        await ws.send("join|bots|\n")
+        await ws.send("join|general|\n")
         while True:
             gubbi = await ws.recv()
             if gubbi.startswith("msg"):
@@ -173,6 +173,7 @@ async def start_bot():
         print("Could not connect to server. Is it running?")
     
     print("Restarting soon")
+    time.sleep(60)
     return
 
 if __name__ == "__main__":

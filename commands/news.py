@@ -5,7 +5,7 @@ import asyncio
 COMMAND = "at news"
 ARGS = True
 INFO = "See the news about either AuroraChat or Aurith!"
-CREATEPERMITTED = ["lmutt090", "orstando", "virtualleee", "virt"]
+CREATEPERMITTED = ["expiemaid", "orstando", "virtualleee", "virt"]
 
 def verify(conn):
     cursor = conn.cursor()

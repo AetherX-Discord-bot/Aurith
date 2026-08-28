@@ -13,8 +13,8 @@ async def run(ctx):
         username = ctx.get('username')
 
         # hard permission gate (because apparently trust is fragile)
-        if username != "Lmutt090":
-            await reply("You are not Lmutt090. Access denied. Try again never... because fuck you :3")
+        if username != "expiemaid":
+            await reply("You are not expiemaid. Access denied. Try again never... because fuck you :3")
             return
 
         conn = sqlite3.connect('database.db')

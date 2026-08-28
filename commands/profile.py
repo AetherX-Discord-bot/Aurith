@@ -11,7 +11,7 @@ INFO = "View the profile of another user"
 async def run(ctx, full):
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
-    # /profile Lmutt090
+    # /profile expiemaid
     parts = full.split(maxsplit=1)
 
     if len(parts) > 1:
@@ -72,7 +72,7 @@ async def run(ctx, full):
                 else:
                     profile = f"{musername}'s profile:\nStatus: Veteran"
         if profile:
-            await reply(profile)
+            await reply(f"{profile} [You can view their profile on the website at https://aurith.net/{musername}]")
         else:
             await reply(f"{musername}'s profile doesn't exist")
     else:

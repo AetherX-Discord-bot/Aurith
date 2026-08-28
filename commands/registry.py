@@ -18,5 +18,5 @@ async def run(ctx):
             conn.commit()
             await reply("Registration successful!")
     else:
-        print(f"Register command is not available for platform {ctx.platform}. Please contact Lmutt090.")
+        print(f"Register command is not available for platform {ctx.platform}. Please contact expiemaid.")
     conn.close()
