@@ -23,7 +23,7 @@ async def run(ctx, full):
     user = cursor.fetchone()
     if user:
         if user[12] == 1:
-            await reply('This user has been banned from Aurith'))
+            await reply('This user has been banned from Aurith')
             conn.close()
             return
         profile = None
@@ -72,7 +72,7 @@ async def run(ctx, full):
                 else:
                     profile = f"{musername}'s profile:\nStatus: Veteran"
         if profile:
-            await reply(profile))
+            await reply(profile)
         else:
             await reply(f"{musername}'s profile doesn't exist")
     else:
