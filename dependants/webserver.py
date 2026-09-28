@@ -125,8 +125,6 @@ def start_web():
         return flask.render_template_string('''
         <html><body>
         <h1>Credits</h1>
-        <p>Rainy Day (me! <3) - Main Developer</p>
-        <p>Dmutt090 - Developer of Bolrun and the person who took some problems out of my hands</p>
         <p>ClaudiWolf - Created the base for the original bot</p>
         <p>Anyone who has used Aurith or Bolrun while it was new</p>
         </body></html>
@@ -220,8 +218,8 @@ def start_web():
         </body></html>
         ''')
 
-    @app.route('/info')
-    def info():
+    @app.route('/oldinfo')
+    def oldinfo():
         return flask.render_template_string('''
         <html><body>
         <h2>Aurith Info</h2>
@@ -234,13 +232,40 @@ def start_web():
         </body></html>
         ''')
 
+    @app.route('/info')
+    def info():
+        return flask.render_template_string('''
+        <html>
+        <head>
+                <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
+        <script>
+        ( function() {
+          function init() {
+            Gravatar.init();
+          }
+          if( document.readyState !== 'loading') {
+            init();
+          } else {
+            document.addEventListener( 'DOMContentLoaded', init );
+          }
+        } )();
+        </script>
+        </head>
+        <body>
+        <h2>Aurith Info</h2>
+        <p>Aurith is a profile bot for Aurorachat made by expiemaid</p>
+        <img src="https://gravatar.com/avatar/f91127f7e9b29e7e5c0e6001ff355b0c0bf7ce8c9ec04ceffb743639e6cf3165?v=1789677858000&size=256&d=initials" id="icon" alt="[REDACTED]" onclick="location.replace('https://expiemaid.net/me')">
+        <h3>Note</h3>
+        <p>Aurith is a bot no longer being updated frequently, the developer has left the community and does not wish to return. The bot is continuing to be run for user's convienence</p>
+        </body></html>
+        ''')
+
     @app.route('/commands')
     def commands():
         return flask.render_template_string('''
         <html><body>
         <h2>Aurith Commands</h2>
-        <p>/at register</p>
-        <p>/profile [username]</p>
+        <p>/at register <br /> /profile [username] <br /> /at info <br /> /at credits <br /> /at news</p>
         <p>registered users only: /at set bio [bio], /at set fc [friend code], /at set display [display name]</p>
         <p>done with Aurith? use /at delete (currently non-functional)</p>
         </body></html>
@@ -289,11 +314,24 @@ def start_web():
         <head>
         <title>Profile for {{p.display or (p.au_username or p.discord_username)}}</title>
         <link rel="stylesheet" type="text/css" href="/css/profiles.css">
+        <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
+        <script>
+        ( function() {
+          function init() {
+            Gravatar.init();
+          }
+          if( document.readyState !== 'loading') {
+            init();
+          } else {
+            document.addEventListener( 'DOMContentLoaded', init );
+          }
+        } )();
+        </script>
         </head>
         <body>
         <h1></h1>
         <h2 class="profile-title">{{p.display or (p.au_username or p.discord_username)}}</h2>
-        <img src="{{p.gravatar}}" alt="avatar" class="avatar"><br>
+        <img src="{{p.gravatar}}" alt="avatar" class="hovercard"><br>
         <b class="label">AU username:</b> {{p.au_username}}<br>
         {% if p.discord_username %}
         <b class="label">Discord username:</b> {{p.discord_username}}<br>
@@ -319,13 +357,26 @@ def start_web():
         <html>
         <html>
         <head>
+        <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
+        <script>
+        ( function() {
+          function init() {
+            Gravatar.init();
+          }
+          if( document.readyState !== 'loading') {
+            init();
+          } else {
+            document.addEventListener( 'DOMContentLoaded', init );
+          }
+        } )();
+        </script>
         <title>Profile for {{p.display or (p.au_username or p.discord_username)}}</title>
         <link rel="stylesheet" type="text/css" href="/css/profiles.css">
         </head>
         <body>
         <h1></h1>
         <h2 class="profile-title">{{p.display or (p.au_username or p.discord_username)}}</h2>
-        <img src="{{p.gravatar}}" alt="avatar" class="avatar"><br>
+        <img src="{{p.gravatar}}" alt="avatar" class="hovercard"><br>
         <b class="label">AU username:</b> {{p.au_username}}<br>
         {% if p.discord_username %}
         <b class="label">Discord username:</b> {{p.discord_username}}<br>
