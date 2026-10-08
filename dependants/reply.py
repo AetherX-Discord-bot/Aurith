@@ -8,7 +8,7 @@ async def sendmessage(message):
 
 async def reply(text, alias=1):
     if "\n" in text:
-        text = text.replace("\n", " -- ")
+        text = text.replace("\n", "%0a")
     await sendmessage(text)
     return
 

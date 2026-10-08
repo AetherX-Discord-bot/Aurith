@@ -21,9 +21,16 @@ async def run(ctx, full):
 
     cursor.execute("SELECT * FROM users WHERE AUusername=?", (musername,))
     user = cursor.fetchone()
-    if user:
+    if not user:
+        await reply("This user does not exist at all!")
+        return
+    if user[15]:
         if user[12] == 1:
             await reply('This user has been banned from Aurith')
+            conn.close()
+            return
+        if user[16] == 1:
+            await reply('This user has had their account closed due to a lawful order')
             conn.close()
             return
         profile = None
@@ -72,7 +79,7 @@ async def run(ctx, full):
                 else:
                     profile = f"{musername}'s profile:\nStatus: Veteran"
         if profile:
-            await reply(f"{profile} [You can view their profile on the website at https://aurith.net/user/{musername}]")
+            await reply(f"{profile}\n-# [You can view their profile on the website at https://aurith.net/user/{musername}]")
         else:
             await reply(f"{musername} didnt setup a profile yet... @ them 200 times")
     else:

@@ -2,9 +2,9 @@ from dependants.reply import reply
 import sqlite3
 import asyncio
 
-COMMAND = "at set"
+COMMAND = "set"
 INFO = "Set a setting"
-DISPLAY = "at set {bio/display/fc} {value}"
+DISPLAY = "set {bio/display/fc} {value}"
 ARGS = True
 
 async def run(ctx, full):
@@ -12,11 +12,11 @@ async def run(ctx, full):
     ihatepeople = True
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
-    if full.lower().strip().startswith("at set bio "):
-        bio = full[11:].strip()
+    if full.lower().strip().startswith("set bio "):
+        bio = full[8:].strip()
         if ihatepeople:
             exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
-            if exists:
+            if exists and exists[15]:
                 if exists[12] == 1 or exists[13] == 1:
                     await reply("You are in read only mode or banned")
                     return
@@ -27,7 +27,7 @@ async def run(ctx, full):
                 await reply("You must register first!")
         else:
             exists = cursor.execute("SELECT * FROM users WHERE Discordusername=?", (username,)).fetchone()
-            if exists:
+            if exists and exists[15]:
                 if exists[12] == 1 or exists[13] == 1:
                     await reply("You are in read only mode or banned")
                     return
@@ -36,15 +36,15 @@ async def run(ctx, full):
                 await reply("Bio updated!")
             else:
                 await reply("You must register first!")
-    elif full.lower().strip().startswith("at set fc "):
-        fc_raw = full[10:].strip()
+    elif full.lower().strip().startswith("set fc "):
+        fc_raw = full[7:].strip()
         fc_digits = ''.join(ch for ch in fc_raw if ch.isdigit())
         if len(fc_digits) != 12:
             await reply("Friend code must contain exactly 12 digits (format ####-####-####). Please try again.")
         else:
             if ihatepeople:
                 exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
-                if exists:
+                if exists and exists[15]:
                     if exists[12] == 1 or exists[13] == 1:
                         await reply("You are in read only mode or banned")
                         return
@@ -58,7 +58,7 @@ async def run(ctx, full):
                     await reply("You must register first!")
             else:
                 exists = cursor.execute("SELECT * FROM users WHERE Discordusername=?", (username,)).fetchone()
-                if exists:
+                if exists and exists[15]:
                     if exists[12] == 1 or exists[13] == 1:
                         await reply("You are in read only mode or banned")
                         return
@@ -70,11 +70,11 @@ async def run(ctx, full):
                         await reply(f"Error updating friend code: {e}")
                 else:
                     await reply("You must register first!")
-    elif full.lower().strip().startswith("at set display "):
-        new_name = full[15:].strip()
+    elif full.lower().strip().startswith("set display "):
+        new_name = full[12:].strip()
         if ihatepeople:
             exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
-            if exists:
+            if exists and exists[15]:
                 if exists[12] == 1 or exists[13] == 1:
                     await reply("You are in read only mode or banned")
                     return
@@ -89,7 +89,7 @@ async def run(ctx, full):
                 await reply("You must register first!")
         else:
             exists = cursor.execute("SELECT * FROM users WHERE Discordusername=?", (username,)).fetchone()
-            if exists:
+            if exists and exists[15]:
                 if exists[12] == 1 or exists[13] == 1:
                     await reply("You are in read only mode or banned")
                     return
@@ -97,7 +97,6 @@ async def run(ctx, full):
                     cursor.execute("UPDATE users SET display=? WHERE Discordusername=?", (new_name, username))
                     conn.commit()
                     await reply(f"Display name updated to {new_name}!")
-                    username = new_name
                 except Exception as e:
                     await reply(f"Error updating display name: {e}")
             else:

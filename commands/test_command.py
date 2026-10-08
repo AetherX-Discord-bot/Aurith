@@ -11,4 +11,4 @@ DISPLAY = "at hello [anything goes here :3]"
 
 async def run(ctx, full):
     await reply("Hello, I'm Dr. Sex")
-    await reply(f"I recived {ctx} and {full} from new-bot.py")
+    await reply(f"I recieved `{ctx}` (ctx) and `{full}` (full) from bot.py")

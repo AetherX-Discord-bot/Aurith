@@ -72,8 +72,10 @@ def _get_user_row_by_name(username):
 
 
 def _profile_dict_from_row(row, include_private=False, include_webpage=False):
-    if not row:
+    if not row or row[15] == 0:
         return None
+    elif row[16]:
+        return 451
 
     profile = {
         'id': row[0],
@@ -226,7 +228,7 @@ def start_web():
         <p>Aurith is a bot made by Lmutt090 and ClaudiWolf to have profiles for everyone on AuroraChat.</p>
         <p>There is litteraly only ONE command that is hidden... so, uh... yeah... great bot!</p>
         <p>If you wanna see the source code, it's at <a href="https://github.com/AetherX-Discord-Bot/Aurith">https://github.com/AetherX-Discord-Bot/Aurith</a> and is the base for the bot library... you may want to CHANGE ALOT... please?</p>
-        <p>Use /at help for the commands... blah blah blah, you get the gist</p>
+        <p>Use /help for the commands... blah blah blah, you get the gist</p>
         <p>Oh, there's a page to see profiles. But it's a work in progress... it's at the <a href="..">Main Page</a></p>
         <p style="font-size:smaller;color:gray"><a href="../license">View the License here</a></p>
         </body></html>
@@ -265,9 +267,9 @@ def start_web():
         return flask.render_template_string('''
         <html><body>
         <h2>Aurith Commands</h2>
-        <p>/at register <br /> /profile [username] <br /> /at info <br /> /at credits <br /> /at news</p>
-        <p>registered users only: /at set bio [bio], /at set fc [friend code], /at set display [display name]</p>
-        <p>done with Aurith? use /at delete (currently non-functional)</p>
+        <p>/register <br /> /profile [username] <br /> /info <br /> /credits <br /> /news</p>
+        <p>registered users only: /set bio [bio], /set fc [friend code], /set display [display name]</p>
+        <p>done with Aurith? use /delete (currently non-functional)</p>
         </body></html>
         ''')
 
@@ -276,7 +278,7 @@ def start_web():
         return flask.render_template_string('''
             MIT License
             <br>
-            Copyright (c) 2026 Lmutt090
+            Copyright (c) 2026 expiemaid
             <br>
             Permission is hereby granted, free of charge, to any person obtaining a copy
             of this software and associated documentation files (the "Software"), to deal
@@ -307,89 +309,95 @@ def start_web():
             return flask.redirect('/')
         row, is_au = _get_user_row_by_name(username)
         d = _profile_dict_from_row(row, False, True)
-        if not d:
+        if d == 451:
+            return flask.abort(451)
+        elif not d:
             return flask.render_template_string('<html><body><p>No profile found for {{u}}</p><p><a href="/">Back</a></p></body></html>', u=username), 404
-        return flask.render_template_string('''
-        <html>
-        <head>
-        <title>Profile for {{p.display or (p.au_username or p.discord_username)}}</title>
-        <link rel="stylesheet" type="text/css" href="/css/profiles.css">
-        <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
-        <script>
-        ( function() {
-          function init() {
-            Gravatar.init();
-          }
-          if( document.readyState !== 'loading') {
-            init();
-          } else {
-            document.addEventListener( 'DOMContentLoaded', init );
-          }
-        } )();
-        </script>
-        </head>
-        <body>
-        <h1></h1>
-        <h2 class="profile-title">{{p.display or (p.au_username or p.discord_username)}}</h2>
-        <img src="{{p.gravatar}}" alt="avatar" class="hovercard"><br>
-        <b class="label">AU username:</b> {{p.au_username}}<br>
-        {% if p.discord_username %}
-        <b class="label">Discord username:</b> {{p.discord_username}}<br>
-        {% endif %}
-        {% if p.bio %}
-        <b class="label">Bio:</b> {{p.bio}}<br>
-        {% endif %}
-        {% if p.friend_code_3ds %}
-        <b class="label">Friend code:</b> {{p.friend_code_3ds}}<br>
-        {% endif %}
-        <button><a href="/">Back</a></button>
-        </body>
-        </html>
-        ''', p=d)
+        else:
+            return flask.render_template_string('''
+            <html>
+            <head>
+            <title>Profile for {{p.display or (p.au_username or p.discord_username)}}</title>
+            <link rel="stylesheet" type="text/css" href="/css/profiles.css">
+            <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
+            <script>
+            ( function() {
+              function init() {
+                Gravatar.init();
+              }
+              if( document.readyState !== 'loading') {
+                init();
+              } else {
+                document.addEventListener( 'DOMContentLoaded', init );
+              }
+            } )();
+            </script>
+            </head>
+            <body>
+            <h1></h1>
+            <h2 class="profile-title">{{p.display or (p.au_username or p.discord_username)}}</h2>
+            <img src="{{p.gravatar}}" alt="avatar" class="hovercard"><br>
+            <b class="label">AU username:</b> {{p.au_username}}<br>
+            {% if p.discord_username %}
+            <b class="label">Discord username:</b> {{p.discord_username}}<br>
+            {% endif %}
+            {% if p.bio %}
+            <b class="label">Bio:</b> {{p.bio}}<br>
+            {% endif %}
+            {% if p.friend_code_3ds %}
+            <b class="label">Friend code:</b> {{p.friend_code_3ds}}<br>
+            {% endif %}
+            <button><a href="/">Back</a></button>
+            </body>
+            </html>
+            ''', p=d)
 
     @app.route('/user/<string:username>')
     def public_user(username):
         row, _ = _get_user_row_by_name(username)
         d = _profile_dict_from_row(row, False, True)
-        if not d:
+        if d == 451 or d == 410:
+            return flask.abort(451)
+        elif not d:
             return flask.render_template_string('<html><body><p>No profile found for {{u}}</p><p><a href="/">Back</a></p></body></html>', u=username), 404
-        return flask.render_template_string('''
-        <html>
-        <html>
-        <head>
-        <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
-        <script>
-        ( function() {
-          function init() {
-            Gravatar.init();
-          }
-          if( document.readyState !== 'loading') {
-            init();
-          } else {
-            document.addEventListener( 'DOMContentLoaded', init );
-          }
-        } )();
-        </script>
-        <title>Profile for {{p.display or (p.au_username or p.discord_username)}}</title>
-        <link rel="stylesheet" type="text/css" href="/css/profiles.css">
-        </head>
-        <body>
-        <h1></h1>
-        <h2 class="profile-title">{{p.display or (p.au_username or p.discord_username)}}</h2>
-        <img src="{{p.gravatar}}" alt="avatar" class="hovercard"><br>
-        <b class="label">AU username:</b> {{p.au_username}}<br>
-        {% if p.discord_username %}
-        <b class="label">Discord username:</b> {{p.discord_username}}<br>
-        {% endif %}
-        {% if p.bio %}
-        <b class="label">Bio:</b> {{p.bio}}<br>
-        {% endif %}
-        {% if p.friend_code_3ds %}
-        <b class="label">Friend code:</b> {{p.friend_code_3ds}}<br>
-        {% endif %}
-        </body>
-        </html>
-        ''', p=d)
+        else:
+            return flask.render_template_string('''
+            <html>
+            <html>
+            <head>
+            <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
+            <script>
+            ( function() {
+              function init() {
+                Gravatar.init();
+              }
+              if( document.readyState !== 'loading') {
+                init();
+              } else {
+                document.addEventListener( 'DOMContentLoaded', init );
+              }
+            } )();
+            </script>
+            <title>Profile for {{p.display or (p.au_username or p.discord_username)}}</title>
+            <link rel="stylesheet" type="text/css" href="/css/profiles.css">
+            </head>
+            <body>
+            <h1></h1>
+            <h2 class="profile-title">{{p.display or (p.au_username or p.discord_username)}}</h2>
+            <img src="{{p.gravatar}}" alt="avatar" class="hovercard"><br>
+            <b class="label">AU username:</b> {{p.au_username}}<br>
+            {% if p.discord_username %}
+            <b class="label">Discord username:</b> {{p.discord_username}}<br>
+            {% endif %}
+            {% if p.bio %}
+            <b class="label">Bio:</b> {{p.bio}}<br>
+            {% endif %}
+            {% if p.friend_code_3ds %}
+            <b class="label">Friend code:</b> {{p.friend_code_3ds}}<br>
+            {% endif %}
+            </body>
+            </html>
+            ''', p=d)
 
     @app.route('/api/user/<string:username>', methods=['GET', 'POST'])
     def api_user(username):
@@ -450,63 +458,66 @@ def start_web():
         row, _ = _get_user_row_by_name(username)
         d = _profile_dict_from_row(row, bool(token_row[4]))
 
-        if not d:
-            return flask.jsonify({"error": "not found"}), 404
+        if d == 451 or d == 410:
+            return flask.abort(451)
+        elif not d:
+            return flask.jsonify({"error": "Profile not found"}), 404
+        else:
 
-        if flask.request.method == 'POST':
-            # require write access for updates
-            if not token_row:
-                print(f"Denied update attempt for user {username} with invalid token from client {client_ip}")
-                return flask.jsonify({"error": "invalid token"}), 403
+            if flask.request.method == 'POST':
+                # require write access for updates
+                if not token_row:
+                    print(f"Denied update attempt for user {username} with invalid token from client {client_ip}")
+                    return flask.jsonify({"error": "invalid token"}), 403
 
-            if not bool(token_row[3]):
-                print(f"Denied update attempt for user {username} with token {token_row[0]} (developer: {token_row[1]}) from client {client_ip} due to insufficient permissions")
-                return flask.jsonify({"error": "write permission required"}), 403
+                if not bool(token_row[3]):
+                    print(f"Denied update attempt for user {username} with token {token_row[0]} (developer: {token_row[1]}) from client {client_ip} due to insufficient permissions")
+                    return flask.jsonify({"error": "write permission required"}), 403
 
-            data = flask.request.get_json(silent=True)
-            if not isinstance(data, dict):
-                return flask.jsonify({"error": "invalid json payload"}), 400
+                data = flask.request.get_json(silent=True)
+                if not isinstance(data, dict):
+                    return flask.jsonify({"error": "invalid json payload"}), 400
 
-            allowed = {
-                'AUusername': 'AUusername',
-                'bio': 'bio',
-                'friend_code_3ds': 'friend_code_3ds',
-                'display': 'display',
-                'badges': 'badges',
-                'email': 'email'
-            }
+                allowed = {
+                    'AUusername': 'AUusername',
+                    'bio': 'bio',
+                    'friend_code_3ds': 'friend_code_3ds',
+                    'display': 'display',
+                    'badges': 'badges',
+                    'email': 'email'
+                }
 
-            update_fields = {}
-            for key, value in data.items():
-                if key not in allowed:
-                    continue
-                if key == 'friend_code_3ds' and value is not None:
-                    fc_digits = ''.join(ch for ch in str(value) if ch.isdigit())
-                    if len(fc_digits) != 12:
-                        return flask.jsonify({"error": "friend_code_3ds must contain exactly 12 digits"}), 400
-                    update_fields[allowed[key]] = fc_digits
-                elif key in ('can_assign_badges', 'owner') and value is not None:
-                    try:
-                        update_fields[allowed[key]] = 1 if int(value) else 0
-                    except Exception:
-                        return flask.jsonify({"error": f"{key} must be 0 or 1"}), 400
-                elif value is not None:
-                    update_fields[allowed[key]] = str(value)
+                update_fields = {}
+                for key, value in data.items():
+                    if key not in allowed:
+                        continue
+                    if key == 'friend_code_3ds' and value is not None:
+                        fc_digits = ''.join(ch for ch in str(value) if ch.isdigit())
+                        if len(fc_digits) != 12:
+                            return flask.jsonify({"error": "friend_code_3ds must contain exactly 12 digits"}), 400
+                        update_fields[allowed[key]] = fc_digits
+                    elif key in ('can_assign_badges', 'owner') and value is not None:
+                        try:
+                            update_fields[allowed[key]] = 1 if int(value) else 0
+                        except Exception:
+                            return flask.jsonify({"error": f"{key} must be 0 or 1"}), 400
+                    elif value is not None:
+                        update_fields[allowed[key]] = str(value)
 
-            if not update_fields:
-                return flask.jsonify({"error": "no updatable fields provided"}), 400
+                if not update_fields:
+                    return flask.jsonify({"error": "no updatable fields provided"}), 400
 
-            set_clause = ', '.join(f"{col}=?" for col in update_fields.keys())
-            values = list(update_fields.values())
-            cursor.execute(f"UPDATE users SET {set_clause} WHERE AUusername=? OR Discordusername=?", values + [username, username])
-            conn.commit()
+                set_clause = ', '.join(f"{col}=?" for col in update_fields.keys())
+                values = list(update_fields.values())
+                cursor.execute(f"UPDATE users SET {set_clause} WHERE AUusername=? OR Discordusername=?", values + [username, username])
+                conn.commit()
 
-            row, _ = _get_user_row_by_name(username)
-            updated = _profile_dict_from_row(row, bool(token_row[4]))
-            print(f"Updated user {username} via API token {token_row[0]} (developer: {token_row[1]}) from client {client_ip}, fields updated: {list(update_fields.keys())}") # Temporary logging for external developer updates
-            return flask.jsonify({"success": True, "user": updated})
+                row, _ = _get_user_row_by_name(username)
+                updated = _profile_dict_from_row(row, bool(token_row[4]))
+                print(f"Updated user {username} via API token {token_row[0]} (developer: {token_row[1]}) from client {client_ip}, fields updated: {list(update_fields.keys())}") # Temporary logging for external developer updates
+                return flask.jsonify({"success": True, "user": updated})
 
-        return flask.jsonify(d)
+            return flask.jsonify(d)
 
     @app.route('/DOCS/EXTDEVELOPMENT')
     def externaldevelopment():
@@ -722,6 +733,26 @@ def start_web():
         reply(message)
 
         return flask.jsonify({"ok": True})
+
+    @app.errorhandler(403)
+    def err403(error):
+        return flask.send_from_directory("HTML/errors", "403.html")
+    
+    @app.errorhandler(404)
+    def err404(error):
+        return flask.send_from_directory("HTML/errors", "404.html")
+
+    @app.errorhandler(501)
+    def err501(error):
+        return flask.send_from_directory("HTML/errors", "501.html")
+
+    @app.errorhandler(410)
+    def err410(error):
+        return flask.send_from_directory("HTML/errors", "410.html")
+
+    @app.errorhandler(451)
+    def err451(error):
+        return flask.send_from_directory("HTML/errors/hidden", "451.html")
 
     # run in a thread so the main bot loop can continue
     def run_app():

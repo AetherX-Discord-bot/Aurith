@@ -12,6 +12,12 @@ arg: Optional arguments, each argument is terminated with a | (including the las
 \n: ASCII newline character (0x0a), message terminator
 ```
 
+## Message Markdown ##
+
+%0A is a new line, reply.py already has code that translates \n to %0A
+
+Standard markdown DOES NOT APPLY
+
 ## Client commands ##
 
 - login|login|passwd| - Logs user in

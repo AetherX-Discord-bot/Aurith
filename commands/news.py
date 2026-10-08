@@ -2,7 +2,7 @@ from dependants.reply import reply
 import sqlite3
 import asyncio
 
-COMMAND = "at news"
+COMMAND = "news"
 ARGS = True
 INFO = "See the news about either AuroraChat or Aurith!"
 CREATEPERMITTED = ["expiemaid"]
@@ -21,16 +21,16 @@ async def run(ctx, full):
         verify(conn)
         cursor = conn.cursor()
 
-        if full.startswith("at news create "):
-            cnews = full[15:].strip()
+        if full.startswith("news create "):
+            cnews = full[12:].strip()
             if ctx.get('username').lower().strip() not in CREATEPERMITTED:
                 await reply("You do not have sufficient perms")
                 return
             cursor.execute("INSERT INTO news (meesage) VALUES (?)", (cnews,))
             conn.commit()
             await reply("done :3")
-        elif full.startswith("at news delete "):
-            news_id = full[15:].strip()
+        elif full.startswith("news delete "):
+            news_id = full[12:].strip()
             if ctx.get('username').lower().strip() not in CREATEPERMITTED:
                 await reply("You do not have sufficient perms")
                 return
@@ -39,7 +39,7 @@ async def run(ctx, full):
             await reply("done :3")
         else:
 
-            news_id = full[8:].strip()
+            news_id = full[5:].strip()
 
             if news_id:
                 # Get specific news by ID

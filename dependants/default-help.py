@@ -7,7 +7,7 @@ info = "Shows this help message for all commands"
 hidden = True
 
 # optional triggers (your loader already checks COMMANDS or COMMAND)
-COMMANDS = ["at help", "at commands"]
+COMMANDS = ["help", "commands"]
 
 async def run(ctx):
     """

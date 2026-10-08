@@ -52,7 +52,7 @@ console_thread = None
 db_lock = threading.Lock()
 
 run_event = threading.Event()
-# plugin_manager = get_plugin_manager()
+plugin_manager = get_plugin_manager()
 
 # ------------------ Message ITEMS -----------------
 
@@ -115,7 +115,9 @@ async def start_bot():
                         pointless_hexadecimal TEXT UNIQUE,
                         banned BOOLEAN DEFAULT 0,
                         read_only BOOLEAN DEFAULT 0,
-                        user_token TEXT UNIQUE
+                        user_token TEXT UNIQUE,
+                        resgistered BOOLEAN DEFAULT 0,
+                        illegalsinmyyard BOOLEAN DEFAULT 0
                     )''')
     cursor.execute('''CREATE TABLE IF NOT EXISTS tokens (
                         TOKEN TEXT PRIMARY KEY UNIQUE,
@@ -159,12 +161,17 @@ async def start_bot():
     try:
         await ws.send(f"login|{CONFIG.get('username')}|{CONFIG.get('password')}|\n")
         await ws.send("join|general|\n")
+        #await ws.send("msg|I'm online|\n")
         while True:
             gubbi = await ws.recv()
             if gubbi.startswith("msg"):
                 ctx = dissectmessage(gubbi)
                 if ctx:
                     print(f"{ctx.get('username')}: {ctx.get('message')}")
+                    exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (ctx.get('username'),)).fetchone()
+                    if not exists:
+                        cursor.execute("INSERT INTO users (AUusername) VALUES (?)", (ctx.get('username'),))
+                        conn.commit()
                     await handle_message(ctx.get("message"), ctx)
             else:
                 print("Unknown")

@@ -6,7 +6,7 @@ import json
 
 class PluginManager:
     def __init__(self, plugins_dir="plugins"):
-        self.plugins_dir = plugins_dir
+        self.plugins_dir = plugins_dir # Moves the plugins directory from function to the class
         self.loaded_plugins = []
         self.started_plugins = []
         self.enabled_plugins_file = os.path.join(os.getcwd(), "enabled_plugins.json")
