@@ -56,14 +56,29 @@ plugin_manager = get_plugin_manager()
 
 # ------------------ Message ITEMS -----------------
 
-def dissectmessage(originalmessage):
+def dissectmessage(originalmessage, type=1):
     parts = originalmessage.split("|")
-    ctx = {
-        "type": parts[0],
-        "username": parts[1],
-        "message": parts[2],
-    }
-    return ctx
+    if type == 1:
+        ctx = {
+            "type": parts[0],
+            "username": parts[1],
+            "message": parts[2],
+        }
+        return ctx
+    elif type == 2:
+        ctx = {
+            "type": parts[0],
+            "server": parts[2],
+            "version": parts[1],
+        }
+        return ctx
+    elif type == 3:
+        ctx = {
+            "type": "ERROR",
+            "code": parts[1],
+        }
+    else:
+        return parts
 
 # -------------------- COMMANDS --------------------
 
@@ -173,6 +188,14 @@ async def start_bot():
                         cursor.execute("INSERT INTO users (AUusername) VALUES (?)", (ctx.get('username'),))
                         conn.commit()
                     await handle_message(ctx.get("message"), ctx)
+            elif gubbi.startswith("hello"):
+                ctx = dissectmessage(gubbi, 2)
+                print(f"Connected to server {ctx.get('server')} running version {ctx.get('version')}")
+            elif gubbi.startswith("err"):
+                ctx = dissectmessage(gubbi, 3)
+                print(f"ERROR {ctx.get('code')}")
+            elif gubbi.startswith("ok"):
+                print()
             else:
                 print("Unknown")
                 print(gubbi)
