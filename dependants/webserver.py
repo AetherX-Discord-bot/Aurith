@@ -14,7 +14,7 @@ conn = None
 cursor = None
 BOT_API_PORT = 7871
 _api_rate_limit_states = {}
-VERIFICATION_TOKENS = ["fbf2bf04-47c4-4d89-8a4c-a2d9eb1d6fa4"]
+VERIFICATION_TOKENS = ["fbf2bf04-47c4-4d89-8a4c-a2d9eb1d6fa4|notbeingusedafterthissection|399999920374052784235782304870129385612487937830925743975799943256984371028473089746655"]
 
 def _check_token(req):
     token = (
