@@ -7,7 +7,7 @@ import time
 import socket
 import hashlib
 import base64
-from dependants.wsmanager import get_connection
+from dependants.wsmanager import get_connection, close_connection
 import asyncio
 from collections import defaultdict, deque
 from dotenv import load_dotenv
@@ -161,13 +161,12 @@ async def start_bot():
     conn.commit()
     web = start_web()
     if CONFIG.get("webonly"):
-        await reply("Aurith is online in web-only mode!", CONFIG)
-        print("Web server running (web-only mode). Press Ctrl+C to stop.")
+        print("Only the web server is running. Press Ctrl+C to stop.")
         try:
             while True:
                 time.sleep(1)
         except KeyboardInterrupt:
-            await reply("Aurith shutting down (web-only mode)", CONFIG)
+            print("Shutdown (CTRL+C USED)")
         return
 
     # -------------------- THREADS --------------------
@@ -201,10 +200,9 @@ async def start_bot():
                 print(gubbi)
     except ConnectionRefusedError:
         print("Could not connect to server. Is it running?")
-    
-    print("Restarting soon")
-    time.sleep(60)
-    return
+    except KeyboardInterrupt:
+        await close_connection()
+        print("CTRL+C was pressed")
 
 if __name__ == "__main__":
     asyncio.run(start_bot())
