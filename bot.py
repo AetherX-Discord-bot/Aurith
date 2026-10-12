@@ -147,15 +147,10 @@ async def start_bot():
                         setting_name TEXT UNIQUE,
                         setting_value TEXT
                     )''')
-    cursor.execute('''CREATE TABLE IF NOT EXISTS pokemen (
-                        staff TEXT UNIQUE,
-                        rarity integer,
-                        description TEXT
-                    )''')
-    cursor.execute('''CREATE TABLE IF NOT EXISTS pokemen_inventory (
-                        user TEXT UNIQUE,
-                        staff TEXT DEFAULT '{}',
-                        last_hunt INTEGER DEFAULT 0
+    cursor.execute('''CREATE TABLE IF NOT EXISTS trustedservers (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        serverip TEXT UNIQUE,
+                        trustingusers TEXT DEFAULT
                     )''')
 
     conn.commit()

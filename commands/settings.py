@@ -1,11 +1,36 @@
 from dependants.reply import reply
 import sqlite3
 import asyncio
+import json
 
 COMMAND = "set"
 INFO = "Set a setting"
 DISPLAY = "set {bio/display/fc} {value}"
 ARGS = True
+
+def add_item(list_name, item, cursor, conn):
+    cursor.execute("SELECT items FROM lists WHERE name=?", (list_name,))
+    row = cursor.fetchone()
+    if row:
+        items = json.loads(row[0])
+        if item not in items:
+            items.append(item)
+        cursor.execute("UPDATE lists SET items=? WHERE name=?",
+                       (json.dumps(items), list_name))
+        conn.commit()
+
+# Function to remove item
+def remove_item(list_name, item, cursor, conn):
+    cursor.execute("SELECT items FROM lists WHERE name=?", (list_name,))
+    row = cursor.fetchone()
+    if row:
+        items = json.loads(row[0])
+        if item in items:
+            items.remove(item)
+        cursor.execute("UPDATE lists SET items=? WHERE name=?",
+                       (json.dumps(items), list_name))
+        conn.commit()
+
 
 async def run(ctx, full):
     username = ctx.get("username")
@@ -101,3 +126,5 @@ async def run(ctx, full):
                     await reply(f"Error updating display name: {e}")
             else:
                 await reply("You must register first!")
+    elif full.lower().strip().startswith("set trust "):
+        await reply("This command portion is a work in progress")
