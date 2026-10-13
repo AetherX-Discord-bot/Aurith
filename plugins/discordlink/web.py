@@ -9,6 +9,7 @@ import logging
 import urllib.parse
 import secrets
 import time
+import asyncio
 
 CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
 CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
@@ -70,7 +71,7 @@ app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET") or secrets.token_hex(16)
 
 @app.route('/linking', methods=['GET', 'POST'])
-def linking():
+async def linking():
     if request.method == 'GET':
         return render_template_string("""
             <h1>Link AU account to Discord</h1>
@@ -104,7 +105,7 @@ def linking():
     return redirect(oauth_url)
 
 @app.route('/linking/callback')
-def linking_callback():
+async def linking_callback():
     code = request.args.get('code')
     state = request.args.get('state')
 
@@ -144,6 +145,7 @@ def linking_callback():
         user_res.raise_for_status()
         discord_user = user_res.json()
         discord_username = discord_user['username']
+        userid = discord_user['id']
     except Exception as e:
         print(e)
         return render_template_string(f"<h1>Error</h1><p>Failed to fetch Discord user info</p><pre>{e}</pre>"), 500
@@ -154,7 +156,7 @@ def linking_callback():
         cursor = conn.cursor()
         cursor.execute(
             "UPDATE users SET Discordusername=?, user_token=? WHERE AUusername=?",
-            (discord_username, access_token, au_username)
+            (discord_username, userid, au_username)
         )
         conn.commit()
         conn.close()
@@ -162,7 +164,7 @@ def linking_callback():
         print(e)
         return render_template_string(f"<h1>Error</h1><p>Failed to update database</p><pre>{e}</pre>"), 500
 
-    reply(f"@{au_username} was linked to @{discord_username}")
+    await reply(f"@{au_username} was linked to @{discord_username}")
 
     return render_template_string(
         "<h1>Success!</h1>"
@@ -179,10 +181,6 @@ def health():
 @app.route('/')
 def root():
     return redirect("/linking")
-
-@app.route("/<string:username>")
-def stupidstuff(username):
-    return "item goes here", 200
 
 # ---------------- Start server ----------------
 def start_web2():

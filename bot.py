@@ -129,7 +129,7 @@ async def start_bot():
                         pointless_hexadecimal TEXT UNIQUE,
                         banned BOOLEAN DEFAULT 0,
                         read_only BOOLEAN DEFAULT 0,
-                        user_token TEXT UNIQUE,
+                        dis_id INTEGER UNIQUE,
                         registered BOOLEAN DEFAULT 0,
                         illegalsinmyyard BOOLEAN DEFAULT 0
                     )''')
