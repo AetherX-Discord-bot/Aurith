@@ -121,7 +121,6 @@ async def start_bot():
                         Discordusername TEXT UNIQUE,
                         bio TEXT,
                         friend_code_3ds INTEGER,
-                        messages_sent INTEGER DEFAULT 0,
                         display TEXT,
                         badges TEXT DEFAULT '',
                         email TEXT,
