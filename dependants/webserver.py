@@ -119,6 +119,8 @@ def _profile_dict_from_row(row, include_private=False, include_webpage=False):
 
     return profile
 
+# "balls itchy"
+
 def start_web():
     app = flask.Flask(__name__, template_folder="../HTML/TEMPLATES")
 
@@ -399,13 +401,14 @@ def start_web():
             </html>
             ''', p=d)
 
+    # I dont even understand what REST API I just made... Or any of the code :sob:
     @app.route('/api/user/<string:username>', methods=['GET', 'POST'])
     def api_user(username):
         conn = sqlite3.connect('database.db')
         cursor = conn.cursor()
 
         # FINALLY ADDED IT! Someone decided to scrape my bot's database apparently...
-        token = flask.request.args.get("token")
+        token = flask.request.args.get("token") or flask.request.headers.get("Authorization")
         if not token:
             token = flask.request.headers.get("Authorization")
 
@@ -419,6 +422,39 @@ def start_web():
         client_ip = forwarded_for.split(",")[0].strip() if forwarded_for else flask.request.remote_addr
         if not client_ip:
             client_ip = "unknown"
+
+        if username == "tokeninfo":
+            return flask.jsonify(
+                        token=token_row[0],
+                        developer=token_row[1],
+                        bypass_rate_limit=token_row[2],
+                        write=token_row[3],
+                        read_email=token_row[4],
+                        last_used=token_row[5],
+                        client_ip=client_ip
+                    )
+
+        #I dont even understand what I just made here... but it's a type thing for whether to search by discord or aurorachat usernames
+        type_value = flask.request.args.get("Type")
+
+        if type_value is None:
+            type_value = flask.request.headers.get("Type")
+
+        if type_value is not None:
+            try:
+                type_value = int(type_value)
+            except ValueError:
+                return flask.jsonify({
+                    "error": "Please provide either 0 or 1 in your Type value",
+                    "extra": "You have added a character that isnt a number :sob:"
+                }), 400
+            if type_value not in (0, 1):
+                return flask.jsonify({
+                    "error": "Please provide either 0 or 1 in your Type value",
+                    "typereturned": type_value
+                }), 400
+        else:
+            type_value = 1
 
         # rate limit: if a valid token is provided, token+IP gets 2s rate limiting.
         # if no valid token is provided, fallback to IP-only limiting at 30s.
@@ -459,7 +495,7 @@ def start_web():
         d = _profile_dict_from_row(row, bool(token_row[4]))
 
         if d == 451 or d == 410:
-            return flask.abort(451)
+            return flask.jsonify({"error": "Profile not able to be accessed", "ERRORCODE": d}), 451
         elif not d:
             return flask.jsonify({"error": "Profile not found"}), 404
         else:
