@@ -7,6 +7,7 @@ import sqlite3
 import hashlib
 from dotenv import load_dotenv
 from dependants.reply import reply
+import requests
 import json
 import flask
 
@@ -14,6 +15,7 @@ conn = None
 cursor = None
 BOT_API_PORT = 7871
 _api_rate_limit_states = {}
+DISCORD_API_URL=localhost
 VERIFICATION_TOKENS = ["fbf2bf04-47c4-4d89-8a4c-a2d9eb1d6fa4|notbeingusedafterthissection|399999920374052784235782304870129385612487937830925743975799943256984371028473089746655"]
 
 def _check_token(req):
@@ -83,16 +85,15 @@ def _profile_dict_from_row(row, include_private=False, include_webpage=False):
         'discord_username': row[2],
         'bio': row[3],
         'friend_code_3ds': _normalize_fc(row[4]),
-        'messages_sent': row[5],
-        'display': row[6],
-        'badges': row[7],
-        'email': row[8],
-        'can_assign_badges': bool(row[9]),
-        'owner': bool(row[10]),
-        'pointless_hexadecimal': row[11],
-        'banned': bool(row[12]),
-        'read_only': bool(row[13]),
-        'gravatar': _gravatar_url(row[8])
+        'display': row[5],
+        'badges': row[6],
+        'email': row[7],
+        'can_assign_badges': bool(row[8]),
+        'owner': bool(row[9]),
+        'pointless_hexadecimal': row[10],
+        'banned': bool(row[11]),
+        'read_only': bool(row[12]),
+        'gravatar': _gravatar_url(row[7])
     }
 
     discord_status_text = ""

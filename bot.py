@@ -131,7 +131,7 @@ async def start_bot():
                         banned BOOLEAN DEFAULT 0,
                         read_only BOOLEAN DEFAULT 0,
                         user_token TEXT UNIQUE,
-                        resgistered BOOLEAN DEFAULT 0,
+                        registered BOOLEAN DEFAULT 0,
                         illegalsinmyyard BOOLEAN DEFAULT 0
                     )''')
     cursor.execute('''CREATE TABLE IF NOT EXISTS tokens (
@@ -150,7 +150,7 @@ async def start_bot():
     cursor.execute('''CREATE TABLE IF NOT EXISTS trustedservers (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                         serverip TEXT UNIQUE,
-                        trustingusers TEXT DEFAULT
+                        trustingusers TEXT
                     )''')
 
     conn.commit()

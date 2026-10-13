@@ -11,7 +11,7 @@ async def run(ctx):
     cursor = conn.cursor()
     if "stink" not in ["Discord", "Fluxer"]:
         exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
-        if exists:
+        if not exists:
             await reply("You are not registered!")
         else:
             cursor.execute("DELETE FROM users WHERE AUusername = (?)", (username,))

@@ -24,18 +24,18 @@ async def run(ctx, full):
     if not user:
         await reply("This user does not exist at all!")
         return
-    if user[15]:
-        if user[12] == 1:
+    if user[14]:
+        if user[11] == 1:
             await reply('This user has been banned from Aurith')
             conn.close()
             return
-        if user[16] == 1:
+        if user[15] == 1:
             await reply('This user has had their account closed due to a lawful order')
             conn.close()
             return
         profile = None
-        if user[6]:
-            profile = f"{user[6]}\n{musername}'s profile:"
+        if user[5]:
+            profile = f"{user[5]}\n{musername}'s profile:"
         if user[3]:
             if profile:
                 profile += f"\nBio: {user[3]}"
@@ -57,27 +57,6 @@ async def run(ctx, full):
             if not profile:
                 profile = "G O D"
             profile += "\nStatus: Godly being that can delete you in seconds"
-        elif user[5]:
-            if user[5] > 0 and user[5] < 10:
-                if profile:
-                    profile += f"\nStatus: Newcomer"
-                else:
-                    profile = f"{musername}'s profile:\nStatus: Newcomer"
-            elif user[5] >= 10 and user[5] < 50:
-                if profile:
-                    profile += f"\nStatus: New but sent more than 10 messages"
-                else:
-                    profile = f"{musername}'s profile:\nStatus: New but sent more than 10 messages"
-            elif user[5] >= 50 and user[5] < 100:
-                if profile:
-                    profile += f"\nStatus: Regular"
-                else:
-                    profile = f"{musername}'s profile:\nStatus: Regular"
-            elif user[5] >= 500:
-                if profile:
-                    profile += f"\nStatus: Veteran"
-                else:
-                    profile = f"{musername}'s profile:\nStatus: Veteran"
         if profile:
             await reply(f"{profile}\n-# [You can view their profile on the website at https://aurith.net/user/{musername}]")
         else:

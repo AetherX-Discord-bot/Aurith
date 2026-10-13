@@ -11,9 +11,9 @@ async def run(ctx):
     cursor = conn.cursor()
     if "stink" not in ["Discord", "Fluxer"]:
         exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
-        if exists and exists[15] == 1:
+        if exists and exists[14] == 1:
             await reply("You are already registered!")
-        elif exists and exists[15] == 0:
+        elif exists and exists[14] == 0:
             cursor.execute("UPDATE users SET resgistered=1 WHERE AUusername=?", (username,))
             conn.commit()
             await reply(f"Registration successful!")
