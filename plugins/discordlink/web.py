@@ -47,19 +47,18 @@ def _profile_dict_from_row(row, include_private=False):
         'id': row[0],
         'au_username': row[1],
         'discord_username': row[2],
-        'discord_user_token': row[14],
+        'discord_user_token': row[13],
         'bio': row[3],
         'friend_code_3ds': _normalize_fc(row[4]),
-        'messages_sent': row[5],
-        'display': row[6],
-        'badges': row[7],
-        'email': row[8],
-        'can_assign_badges': bool(row[9]),
-        'owner': bool(row[10]),
-        'pointless_hexadecimal': row[11],
-        'banned': bool(row[12]),
-        'read_only': bool(row[13]),
-        'gravatar': _gravatar_url(row[8])
+        'display': row[5],
+        'badges': row[6],
+        'email': row[7],
+        'can_assign_badges': bool(row[8]),
+        'owner': bool(row[9]),
+        'pointless_hexadecimal': row[10],
+        'banned': bool(row[11]),
+        'read_only': bool(row[12]),
+        'gravatar': _gravatar_url(row[7])
     }
     if not include_private:
         profile.pop('email', None)
@@ -180,6 +179,10 @@ def health():
 @app.route('/')
 def root():
     return redirect("/linking")
+
+@app.route("/<string:username>")
+def stupidstuff(username):
+    return "item goes here", 200
 
 # ---------------- Start server ----------------
 def start_web2():
