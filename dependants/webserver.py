@@ -15,7 +15,7 @@ conn = None
 cursor = None
 BOT_API_PORT = 7871
 _api_rate_limit_states = {}
-DISCORD_API_URL=localhost
+DISCORD_API_URL="https://localhost:7872"
 VERIFICATION_TOKENS = ["fbf2bf04-47c4-4d89-8a4c-a2d9eb1d6fa4|notbeingusedafterthissection|399999920374052784235782304870129385612487937830925743975799943256984371028473089746655"]
 
 def _check_token(req):
@@ -74,9 +74,9 @@ def _get_user_row_by_name(username):
 
 
 def _profile_dict_from_row(row, include_private=False, include_webpage=False):
-    if not row or row[15] == 0:
+    if not row or row[14] == 0:
         return None
-    elif row[16]:
+    elif row[15]:
         return 451
 
     profile = {
