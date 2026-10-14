@@ -13,7 +13,6 @@ from collections import defaultdict, deque
 from dotenv import load_dotenv
 from dependants.reply import reply
 from dependants.webserver import start_web
-from dependants.consolechat import console_input_loop
 from dependants.loader import loader
 from plugins.manager import load_plugins, get_plugin_manager
 
@@ -36,7 +35,7 @@ def get_configured_credentials():
         or os.getenv("BOT_PASS")
         or os.getenv("password")
         or os.getenv("PASSWORD")
-        or ""
+        or "" #DO NOT HARDCODE UNLESS YOU TRUELY ARE A LAZY PERSON
     ).strip()
     print("Gay sex1")
     return username, password
@@ -45,7 +44,7 @@ CONFIG = {
     "webonly": False,
     "username": get_configured_credentials()[0] or "default_bot",
     "password": get_configured_credentials()[1] or "default_password",
-    "server": "startendo.org:7071",
+    "server": "startendo.org:7071", # CHANGE TO YOUR OWN SERVER OR CONTACT ME TO HOST ANOTHER INSTANCE OF THE BOT
 }
 
 console_thread = None

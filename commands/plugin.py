@@ -4,7 +4,7 @@ import os
 from plugins.manager import get_plugin_manager
 import asyncio
 
-COMMAND = "at plugin"
+COMMAND = "plugin"
 ARGS = True
 HIDDEN = True
 INFO = "Enable/disable plugins or show plugin status (owner only)."
@@ -18,6 +18,7 @@ def _get_user_row_by_name(username):
             return None, False
 
         conn = sqlite3.connect('database.db')
+        conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         cursor.execute('SELECT * FROM users WHERE AUusername=?', (username,))
         row = cursor.fetchone()
@@ -28,7 +29,7 @@ def _get_user_row_by_name(username):
 
         is_au = False
         try:
-            is_au = bool(row[1] and str(row[1]).strip().lower() == str(username).strip().lower())
+            is_au = bool(row['AUusername'] and str(row['AUusername']).strip().lower() == str(username).strip().lower())
         except Exception as e:
             is_au = False
 
@@ -42,7 +43,7 @@ def _is_user_owner(username):
     row, _ = _get_user_row_by_name(username)
     if not row:
         return False
-    return bool(row[10])
+    return bool(row['owner'])
 
 
 def _find_plugin_name(plugin_name):
@@ -60,13 +61,12 @@ async def run(ctx, full):
     try:
         username = ctx.get('username')
         if not _is_user_owner(username):
-            await reply("You don't have permission to manage plugins.")
             return
 
         raw_args = full[len(COMMAND):].strip() if full.startswith(COMMAND) else full.strip()
         parts = raw_args.split()
         if not parts:
-            await reply("Usage: at plugin <list|status|enable|disable> [plugin_name]")
+            await reply("Usage: /plugin <list-status-enable-disable> [plugin_name]")
             return
 
         action = parts[0].lower()
@@ -77,9 +77,10 @@ async def run(ctx, full):
             if not available:
                 await reply("No plugins found.")
                 return
-            await reply("Available plugins:")
+            pluginlist = "Available plugins:"
             for plugin in sorted(available):
-                await reply(f"- {plugin} ({'Enabled' if plugin_manager.is_plugin_enabled(plugin) else 'Disabled'})")
+                pluginlist += f"\n- {plugin} ({'Enabled' if plugin_manager.is_plugin_enabled(plugin) else 'Disabled'})"
+            await reply(pluginlist)
             return
 
         if action == "status":

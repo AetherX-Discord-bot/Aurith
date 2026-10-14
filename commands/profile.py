@@ -10,6 +10,7 @@ INFO = "View the profile of another user"
 
 async def run(ctx, full):
     conn = sqlite3.connect('database.db')
+    conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     # /profile expiemaid
     parts = full.split(maxsplit=1)
@@ -24,31 +25,31 @@ async def run(ctx, full):
     if not user:
         await reply("This user does not exist at all!")
         return
-    if user[14]:
-        if user[11] == 1:
+    if user['registered']:
+        if user['banned'] == 1:
             await reply('This user has been banned from Aurith')
             conn.close()
             return
-        if user[15] == 1:
+        if user['illegalsinmyyard'] == 1:
             await reply('This user has had their account closed due to a lawful order')
             conn.close()
             return
         profile = None
-        if user[5]:
-            profile = f"{user[5]}\n{musername}'s profile:"
-        if user[3]:
+        if user['display']:
+            profile = f"{user['display']}\n{musername}'s profile:"
+        if user['bio']:
             if profile:
-                profile += f"\nBio: {user[3]}"
+                profile += f"\nBio: {user['bio']}"
             else:
-                profile = f"{musername}'s profile:\nBio: {user[3]}"
-        if user[4]:
+                profile = f"{musername}'s profile:\nBio: {user['bio']}"
+        if user['friend_code_3ds']:
             try:
-                fc = str(user[4])
+                fc = str(user['friend_code_3ds'])
                 fc_digits = ''.join(ch for ch in fc if ch.isdigit())
                 fc_digits = fc_digits.zfill(12)
                 fc_display = f"{fc_digits[0:4]}-{fc_digits[4:8]}-{fc_digits[8:12]}"
             except Exception:
-                fc_display = str(user[4])
+                fc_display = str(user['friend_code_3ds'])
             if profile:
                 profile += f"\nFriend Code: {fc_display}"
             else:

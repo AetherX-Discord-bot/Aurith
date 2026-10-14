@@ -36,13 +36,14 @@ async def run(ctx, full):
     username = ctx.get("username")
     ihatepeople = True
     conn = sqlite3.connect('database.db')
+    conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     if full.lower().strip().startswith("set bio "):
         bio = full[8:].strip()
         if ihatepeople:
             exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
-            if exists and exists[14]:
-                if exists[11] == 1 or exists[12] == 1:
+            if exists and exists['registered']:
+                if exists['read_only'] == 1 or exists['banned'] == 1:
                     await reply("You are in read only mode or banned")
                     return
                 cursor.execute("UPDATE users SET bio=? WHERE AUusername=?", (bio, username))
@@ -52,8 +53,8 @@ async def run(ctx, full):
                 await reply("You must register first!")
         else:
             exists = cursor.execute("SELECT * FROM users WHERE Discordusername=?", (username,)).fetchone()
-            if exists and exists[14]:
-                if exists[11] == 1 or exists[12] == 1:
+            if exists and exists['registered']:
+                if exists['read_only'] == 1 or exists['banned'] == 1:
                     await reply("You are in read only mode or banned")
                     return
                 cursor.execute("UPDATE users SET bio=? WHERE Discordusername=?", (bio, username))
@@ -69,8 +70,8 @@ async def run(ctx, full):
         else:
             if ihatepeople:
                 exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
-                if exists and exists[14]:
-                    if exists[11] == 1 or exists[12] == 1:
+                if exists and exists['registered']:
+                    if exists['read_only'] == 1 or exists['banned'] == 1:
                         await reply("You are in read only mode or banned")
                         return
                     try:
@@ -83,8 +84,8 @@ async def run(ctx, full):
                     await reply("You must register first!")
             else:
                 exists = cursor.execute("SELECT * FROM users WHERE Discordusername=?", (username,)).fetchone()
-                if exists and exists[14]:
-                    if exists[11] == 1 or exists[12] == 1:
+                if exists and exists['registered']:
+                    if exists['read_only'] == 1 or exists['banned'] == 1:
                         await reply("You are in read only mode or banned")
                         return
                     try:
@@ -99,8 +100,8 @@ async def run(ctx, full):
         new_name = full[12:].strip()
         if ihatepeople:
             exists = cursor.execute("SELECT * FROM users WHERE AUusername=?", (username,)).fetchone()
-            if exists and exists[14]:
-                if exists[11] == 1 or exists[12] == 1:
+            if exists and exists['registered']:
+                if exists['read_only'] == 1 or exists['banned'] == 1:
                     await reply("You are in read only mode or banned")
                     return
                 try:
@@ -114,8 +115,8 @@ async def run(ctx, full):
                 await reply("You must register first!")
         else:
             exists = cursor.execute("SELECT * FROM users WHERE Discordusername=?", (username,)).fetchone()
-            if exists and exists[14]:
-                if exists[11] == 1 or exists[12] == 1:
+            if exists and exists['registered']:
+                if exists['read_only'] == 1 or exists['banned'] == 1:
                     await reply("You are in read only mode or banned")
                     return
                 try:
