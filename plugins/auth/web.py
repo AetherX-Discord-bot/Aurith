@@ -21,44 +21,76 @@ def _normalize_fc(fc):
         return fc
     return f"{fc_digits[0:4]}-{fc_digits[4:8]}-{fc_digits[8:12]}"
 
+
 def _gravatar_url(email):
     email_normalized = (email or "").strip().lower()
     hash_value = hashlib.md5(email_normalized.encode('utf-8')).hexdigest()
     return f"https://www.gravatar.com/avatar/{hash_value}?d=identicon&s=128"
 
+
 def _get_user_row_by_name(username):
     if not username:
         return None, False
     conn = sqlite3.connect('database.db')
+    conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
-    cursor.execute('SELECT * FROM users WHERE AUusername=?', (username,))
+    cursor.execute('SELECT * FROM users WHERE AUusername=? OR Discordusername=?', (username, username))
     row = cursor.fetchone()
     conn.close()
-    return row, bool(row)
 
-def _profile_dict_from_row(row, include_private=False):
     if not row:
+        return None, False
+
+    is_au = False
+    try:
+        is_au = bool(row[1] and str(row[1]).strip().lower() == str(username).strip().lower())
+    except Exception:
+        is_au = False
+
+    return row, is_au
+
+
+def _profile_dict_from_row(row, include_private=False, include_webpage=False):
+    if not row or row['registered'] == 0:
         return None
+    elif row['illegalsinmyyard']:
+        return 451
+
     profile = {
-        'id': row[0],
-        'au_username': row[1],
-        'discord_username': row[2],
-        'discord_user_token': row[13],
-        'bio': row[3],
-        'friend_code_3ds': _normalize_fc(row[4]),
-        'display': row[5],
-        'badges': row[6],
-        'email': row[7],
-        'can_assign_badges': bool(row[8]),
-        'owner': bool(row[9]),
-        'pointless_hexadecimal': row[10],
-        'banned': bool(row[11]),
-        'read_only': bool(row[12]),
-        'gravatar': _gravatar_url(row[7])
+        'id': row['id'],
+        'display': row['display'],
+        'au_username': row['AUusername'],
+        'discord_username': row['Discordusername'],
+        'bio': row['bio'],
+        'friend_code_3ds': _normalize_fc(row['friend_code_3ds']),
+        'email': row['email'],
+        'owner': bool(row['owner']),
+        'banned': bool(row['banned']) or bool(row['aucbanned']) or bool(row['read_only']),
+        'gravatar': _gravatar_url(row['email'])
     }
+
+    discord_status_text = ""
+    discord_id = row['discord_id']
+    if discord_id:
+        try:
+            res = requests.get(f"{DISCORD_API_URL}/{discord_id}", timeout=3)
+            if res.status_code == 404:
+                discord_status_text = "Discord: User not found"
+            else:
+                data = res.json()
+                status = data.get("status", "offline")
+                activities = data.get("activities", [])
+                discord_status_text = f"{status}"
+                if activities:
+                    discord_activities = "\nActivities: " + ", ".join(activities)
+                    print(discord_activities)
+        except Exception as e:
+            discord_status_text = f"Discord Status; Unable to fetch ({e})"
+        profile["discstatus"] = discord_status_text
+
     if not include_private:
         profile.pop('email', None)
-        profile.pop('pointless_hexadecimal', None)
+
     return profile
 
 # ---------------- Flask app ----------------
