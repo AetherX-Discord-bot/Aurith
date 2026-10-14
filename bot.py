@@ -101,10 +101,10 @@ async def handle_message(content, ctx):
                             await cmd.run(ctx)
                         return
 
-    # try:
-        # plugin_manager.handle_message(content, ctx)
-    # except Exception as e:
-        # print(f"Plugin message handling error: {e}")
+    try:
+        plugin_manager.handle_message(content, ctx)
+    except Exception as e:
+        print(f"Plugin message handling error: {e}")
 
 # -------------------- BOT START --------------------
 async def start_bot():
