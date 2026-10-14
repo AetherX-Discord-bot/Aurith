@@ -1,6 +1,3 @@
-.env
-database.db
-rp_database.db
 _AMPBackupManifest.ampjson
 .trash
 venv
@@ -9,3 +6,10 @@ dependents/__pycache__/*
 commands/__pycache__/*
 plugins/auth/__pycache__/*
 backups
+
+
+
+enabled_plugins.json
+.env
+database.db
+rp_database.db
