@@ -46,16 +46,30 @@ class PluginManager:
         self._save_enabled_plugins()
 
     def discover_plugins(self):
-        """Discover all plugin directories"""
+        """Discover plugin directories containing an __init__.py."""
+    
         if not os.path.exists(self.plugins_dir):
             return []
-
+    
         plugin_dirs = []
+    
         for item in os.listdir(self.plugins_dir):
             path = os.path.join(self.plugins_dir, item)
-            if not os.path.isdir(path) or item.startswith('__') or item == 'manager':
+    
+            if (
+                not os.path.isdir(path)
+                or item.startswith("__")
+                or item == "manager"
+            ):
                 continue
+            
+            init_file = os.path.join(path, "__init__.py")
+    
+            if not os.path.isfile(init_file):
+                continue
+            
             plugin_dirs.append(item)
+    
         return plugin_dirs
 
     def load_plugin(self, plugin_name):
