@@ -12,7 +12,6 @@ import asyncio
 from collections import defaultdict, deque
 from dotenv import load_dotenv
 from dependants.reply import reply
-from dependants.webserver import start_web
 from dependants.loader import loader
 from plugins.manager import load_plugins, get_plugin_manager
 
@@ -110,7 +109,8 @@ async def handle_message(content, ctx):
 async def start_bot():
     print("Starting bot...")
 
-    global conn, cursor
+    global conn, cursor, plugin_manager
+    plugin_manager = load_plugins()
     ws = await get_connection()
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     cursor = conn.cursor()
@@ -152,15 +152,6 @@ async def start_bot():
                     )''')
 
     conn.commit()
-    web = start_web()
-    if CONFIG.get("webonly"):
-        print("Only the web server is running. Press Ctrl+C to stop.")
-        try:
-            while True:
-                time.sleep(1)
-        except KeyboardInterrupt:
-            print("Shutdown (CTRL+C USED)")
-        return
 
     # -------------------- THREADS --------------------
     run_event.set()
