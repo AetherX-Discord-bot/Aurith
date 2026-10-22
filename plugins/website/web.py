@@ -124,13 +124,7 @@ def start_web():
 
     @app.route('/credits')
     def credits():
-        return flask.render_template_string('''
-        <html><body>
-        <h1>Credits</h1>
-        <p>ClaudiWolf - Created the base for the original bot</p>
-        <p>Anyone who has used Aurith or Bolrun while it was new</p>
-        </body></html>
-        ''')
+        return flask.send_from_directory("HTML", "credits.html")
 
     @app.route('/health')
     def health():
@@ -143,7 +137,7 @@ def start_web():
     @app.route('/api/pokestaff')
     @app.route('/api/pokestaff/')
     def theydida400():
-        return flask.jsonify({"error": "missing parameters"}), 400
+        return flask.jsonify({"error": "No longer a thing"}), 410
 
     @app.route('/css/<path:filename>')
     def serve_css(filename):
@@ -189,89 +183,23 @@ def start_web():
 
     @app.route('/rules')
     def rules():
-        return flask.render_template_string('''
-        <html><body>
-        <h2>Rules</h2>
-        <p>So, we have our own set of rules for use of our bot, a Terms of Service as you will, while there is no *actual* TOS, it's basically a written set of rules for having a profile publically displayed. Please listen to them to **KEEP** a profile on this bot. Do note that if you get banned on the bot, you are not banned on AuroraChat, but information you put on your profile may be subject to moderation actions onto you.</p>
-        <p>Do note that if a moderation action is taken on your AuroraChat account, your profile will be marked as Read-Only instead of Banned as, i get it, you were banned and people may try to impersonate you, happened to me when I got banned from a server once, they thought i was ban evading!</p>
-        <p>Read Only = you can only read the contents, not write to it, think of there being one pen to your peice of paper and it's locked away</p>
-        <p>Banned = nobody can see your profile nor can you edit it, Read Only is automatically turned on</p>
-        <p>Do not be mean to others in bio, nor ragebait Aurith, if Aurith bans you from his commands, that's on you, not him (I'M ENTIRELY JOKING! AURITH ISNT AN AI! HAHAHAHHAHAHHAHAHAHHAHAHAHHAAHAHHAHAH)</p>
-        <p>Duplicate friend codes are just removed if you might not actually own it... unless the first account has in it's bio that you're an alt</p>
-        <p>No gubbi</p>
-        <p>No DBZ, Demonkingpiccolo is exempt because he actually came from abridged</p>
-        <p>DONT FUCKING PING WITH THE PROFILE SYSTEM! NOT EVEN YOURSELF! :despair:</p>
-        <p>Dont say who you arnt, mostly if they are banned... you could end up getting banned by me while i am running on pure boredom at 8 in the morning w/o sleep</p>
-        </body></html>
-        ''')
+        return flask.send_from_directory("HTML", "rules.html")
 
     @app.route('/faq')
     def faq():
-        return flask.render_template_string('''
-        <html><body>
-        <h2>FAQ</h2>
-        <h1>IS AURITH GOING TO COME BACK ONLINE???</h1>
-        <p>No... I am no longer associated with Unitendo or Aurorachat</p>
-        <p>Why am i banned/ignored/on write lock/blah blah blah | Open a ticket in the Unitendo server or go to <a href='../rules'>/rules</a> and see if you broke any of those rules...<p>
-        <p>Who moderates Aurith? | Me, me, and Lmutt090 (me)</p>
-        <p>Go to sleep... | no</p>
-        <p>What is Aurith? | FINALLY, A USEFUL QUESTION :D anyways, Aurith is a profile bot, very cool? no? oh... darn</p>
-        <p>Do you log IP's? | HAHA! NO! but we use cloudflared for hosting, everything is subject to Cloudflare's TOS</p>
-        </body></html>
-        ''')
+        return flask.send_from_directory("HTML", "faq.html")
 
     @app.route('/oldinfo')
     def oldinfo():
-        return flask.render_template_string('''
-        <html><body>
-        <h2>Aurith Info</h2>
-        <p>Aurith is a bot made by Lmutt090 and ClaudiWolf to have profiles for everyone on AuroraChat.</p>
-        <p>There is litteraly only ONE command that is hidden... so, uh... yeah... great bot!</p>
-        <p>If you wanna see the source code, it's at <a href="https://github.com/AetherX-Discord-Bot/Aurith">https://github.com/AetherX-Discord-Bot/Aurith</a> and is the base for the bot library... you may want to CHANGE ALOT... please?</p>
-        <p>Use /help for the commands... blah blah blah, you get the gist</p>
-        <p>Oh, there's a page to see profiles. But it's a work in progress... it's at the <a href="..">Main Page</a></p>
-        <p style="font-size:smaller;color:gray"><a href="../license">View the License here</a></p>
-        </body></html>
-        ''')
+        return flask.send_from_directory("HTML", "oldinfo.html")
 
     @app.route('/info')
     def info():
-        return flask.render_template_string('''
-        <html>
-        <head>
-                <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
-        <script>
-        ( function() {
-          function init() {
-            Gravatar.init();
-          }
-          if( document.readyState !== 'loading') {
-            init();
-          } else {
-            document.addEventListener( 'DOMContentLoaded', init );
-          }
-        } )();
-        </script>
-        </head>
-        <body>
-        <h2>Aurith Info</h2>
-        <p>Aurith is a profile bot for Aurorachat made by expiemaid</p>
-        <img src="https://gravatar.com/avatar/f91127f7e9b29e7e5c0e6001ff355b0c0bf7ce8c9ec04ceffb743639e6cf3165?v=1789677858000&size=256&d=initials" id="icon" alt="[REDACTED]" onclick="location.replace('https://expiemaid.net/me')">
-        <h3>Note</h3>
-        <p>Aurith is a bot no longer being updated frequently, the developer has left the community and does not wish to return. The bot is continuing to be run for user's convienence</p>
-        </body></html>
-        ''')
+        return flask.send_from_directory("HTML", "info.html")
 
     @app.route('/commands')
     def commands():
-        return flask.render_template_string('''
-        <html><body>
-        <h2>Aurith Commands</h2>
-        <p>/register <br /> /profile [username] <br /> /info <br /> /credits <br /> /news</p>
-        <p>registered users only: /set bio [bio], /set fc [friend code], /set display [display name]</p>
-        <p>done with Aurith? use /delete (currently non-functional)</p>
-        </body></html>
-        ''')
+        return flask.send_from_directory("HTML", "commands.html")
 
     @app.route('/license')
     def license():

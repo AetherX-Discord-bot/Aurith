@@ -1,18 +1,28 @@
 import asyncio
 import websockets
 
-# Singleton connection holder
-_connection = None
+_servers = {
+    "official": {
+        "uri": "ws://startendo.org:7071",
+    },
+}
 
-async def get_connection(connectionid=0):
-    global _connection
-    if _connection is None:
-        # Create the connection once
-        _connection = await websockets.connect("ws://startendo.org:7071")
-    return _connection
+_connections = {}
+
+
+async def get_connection(connectionid="official"):
+    if connectionid not in _connections:
+        print(f"connectionid {connectionid} is not in the _servers config in wsmanager.py, it will default to \"official\" to continue working...")
+        connectionid="official"
+    if connectionid in _connections:
+        return _connections[connectionid]
+
+    config = _servers[connectionid]
+
+    connection = await websockets.connect(config["uri"])
+    _connections[connectionid] = connection
+
+    return connection
 
 async def close_connection(connectionid=0):
-    global _connection
-    if _connection:
-        await _connection.close()
-        _connection = None
+    print("later, will it work")
