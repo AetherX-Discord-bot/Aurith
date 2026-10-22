@@ -3,6 +3,7 @@ import importlib
 import sys
 import inspect
 import json
+import asyncio
 
 class PluginManager:
     def __init__(self, plugins_dir="plugins"):
