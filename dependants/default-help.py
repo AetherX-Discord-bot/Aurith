@@ -3,8 +3,8 @@ from dependants.loader import commands
 import asyncio
 
 # base variables that the loader expects
-info = "Shows this help message for all commands"
-hidden = True
+INFO = "Shows this help message for all commands"
+HIDDEN = True
 
 # optional triggers (your loader already checks COMMANDS or COMMAND)
 COMMANDS = ["help", "commands"]
@@ -27,4 +27,4 @@ async def run(ctx):
             msg += f"/{trigger} - {desc}\n"
 
     # now send the message using your reply function or print
-    await reply("Commands are at https://aurith.net/commands")
+    await reply(msg)

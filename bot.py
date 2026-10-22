@@ -114,32 +114,6 @@ async def start_bot():
     ws = await get_connection()
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     cursor = conn.cursor()
-    cursor.execute('''CREATE TABLE IF NOT EXISTS users (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        AUusername TEXT UNIQUE,
-                        Discordusername TEXT UNIQUE,
-                        bio TEXT,
-                        friend_code_3ds INTEGER,
-                        display TEXT,
-                        badges TEXT DEFAULT '',
-                        email TEXT,
-                        can_assign_badges INTEGER DEFAULT 0,
-                        owner BOOLEAN DEFAULT 0,
-                        pointless_hexadecimal TEXT UNIQUE,
-                        banned BOOLEAN DEFAULT 0,
-                        read_only BOOLEAN DEFAULT 0,
-                        dis_id INTEGER UNIQUE,
-                        registered BOOLEAN DEFAULT 0,
-                        illegalsinmyyard BOOLEAN DEFAULT 0
-                    )''')
-    cursor.execute('''CREATE TABLE IF NOT EXISTS tokens (
-                        TOKEN TEXT PRIMARY KEY UNIQUE,
-                        developer TEXT UNIQUE,
-                        bypass_rate_limit INTEGER DEFAULT 0,
-                        write INTEGER DEFAULT 0,
-                        read_email INTEGER DEFAULT 0,
-                        last_used INTEGER DEFAULT 0
-                    )''')
     cursor.execute('''CREATE TABLE IF NOT EXISTS internalsettings (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                         setting_name TEXT UNIQUE,

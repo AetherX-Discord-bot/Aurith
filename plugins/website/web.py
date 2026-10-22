@@ -18,6 +18,38 @@ _api_rate_limit_states = {}
 DISCORD_API_URL="https://localhost:7872"
 VERIFICATION_TOKENS = ["fbf2bf04-47c4-4d89-8a4c-a2d9eb1d6fa4|notbeingusedafterthissection|399999920374052784235782304870129385612487937830925743975799943256984371028473089746655"]
 
+def _setup_database():
+    conn = sqlite3.connect('database.db')
+    cursor = conn.cursor()
+    cursor.execute('''CREATE TABLE IF NOT EXISTS tokens (
+                    TOKEN TEXT PRIMARY KEY UNIQUE,
+                    developer TEXT UNIQUE,
+                    bypass_rate_limit INTEGER DEFAULT 0,
+                    write INTEGER DEFAULT 0,
+                    read_email INTEGER DEFAULT 0,
+                    last_used INTEGER DEFAULT 0
+                  )''')
+    cursor.execute('''CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    AUusername TEXT UNIQUE,
+                    Discordusername TEXT UNIQUE,
+                    bio TEXT,
+                    friend_code_3ds INTEGER,
+                    display TEXT,
+                    badges TEXT DEFAULT '',
+                    email TEXT,
+                    can_assign_badges INTEGER DEFAULT 0,
+                    owner BOOLEAN DEFAULT 0,
+                    pointless_hexadecimal TEXT UNIQUE,
+                    banned BOOLEAN DEFAULT 0,
+                    read_only BOOLEAN DEFAULT 0,
+                    dis_id INTEGER UNIQUE,
+                    registered BOOLEAN DEFAULT 0,
+                    illegalsinmyyard BOOLEAN DEFAULT 0
+                   )''')
+    conn.close()
+    return
+
 def _check_token(req):
     token = (
         req.headers.get("Authorization")
@@ -728,5 +760,6 @@ def start_web():
         app.run(host='0.0.0.0', port=BOT_API_PORT, debug=False, use_reloader=False)
 
     t = threading.Thread(target=run_app, daemon=True)
+    _setup_database()
     t.start()
     return t
