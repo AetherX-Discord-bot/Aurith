@@ -11,8 +11,8 @@ def check_user(user):
     elif not token:
         print("No token")
         return None
-    url = "https://aurith.net/api/user/" + user
-    response = requests.get(url, headers={'User-Agent': 'Aurith Arcade', 'Authorization': token}, timeout=5)
+    url = "https://aurith.net/api/user/" + user # replace "https://aurith.net/api/user/" with "http://localhost:7081/api/user/" if you dont want to use Aurith's database
+    response = requests.get(url, headers={'User-Agent': 'Aurith Arcade', 'Authorization': token}, timeout=5) # replace "Aurith Arcade" to whatever you want this to appear as
     if response.status_code == 200:
         return response.json  
     elif response.status_code == 404:
