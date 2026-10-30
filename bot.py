@@ -1,9 +1,10 @@
+import time
+start = time.perf_counter()
 
 import os
 import sqlite3
 from pathlib import Path
 import threading
-import time
 import socket
 import hashlib
 import base64
@@ -107,11 +108,16 @@ async def handle_message(content, ctx):
 
 # -------------------- BOT START --------------------
 async def start_bot():
+    start2 = time.perf_counter()
     print("Starting bot...")
 
-    global conn, cursor, plugin_manager
+    global conn, cursor, plugin_manager, start
+    start3 = time.perf_counter()
     plugin_manager = load_plugins()
+    end3 = time.perf_counter()
+    start4 = time.perf_counter()
     ws = await get_connection()
+    end4 = time.perf_counter()
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     cursor = conn.cursor()
     cursor.execute('''CREATE TABLE IF NOT EXISTS internalsettings (
@@ -131,9 +137,21 @@ async def start_bot():
     run_event.set()
 
     try:
+        start5 = time.perf_counter()
         await ws.send(f"login|{CONFIG.get('username')}|{CONFIG.get('password')}|\n")
+        end5 = time.perf_counter()
+        start6 = time.perf_counter()
         await ws.send("join|general|\n")
         #await ws.send("msg|I'm online|\n")
+        end6 = time.perf_counter()
+        print(f"""
+            It took {round((time.perf_counter() - start) * 1000, 3)} MS to start completely:
+            It took {round((time.perf_counter() - start2) * 1000, 3)} MS to start from the beginning of the function
+            It took {round((end3 - start3) * 1000, 3)} MS for the plugins to start
+            It took {round((end4 - start4) * 1000, 3)} MS for the connection to be established
+            It took {round((end5 - start5) * 1000, 3)} MS to login
+            It took {round((end6 - start6) * 1000, 3)} MS to join the channel
+        """)
         while True:
             gubbi = await ws.recv()
             if gubbi.startswith("msg"):

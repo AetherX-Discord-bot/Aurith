@@ -102,7 +102,7 @@ def _profile_dict_from_row(row, include_private=False, include_webpage=False):
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET") or secrets.token_hex(16)
 
-@app.route('/linking', methods=['GET', 'POST'])
+@app.route('/dlink/linking', methods=['GET', 'POST'])
 async def linking():
     if request.method == 'GET':
         return render_template_string("""
@@ -136,7 +136,7 @@ async def linking():
 
     return redirect(oauth_url)
 
-@app.route('/linking/callback')
+@app.route('/dlink/linking/callback')
 async def linking_callback():
     code = request.args.get('code')
     state = request.args.get('state')
@@ -206,11 +206,11 @@ async def linking_callback():
     ), 200
 
 # ---------------- Health and root ----------------
-@app.route('/health')
+@app.route('/dlink/health')
 def health():
     return "OK", 200
 
-@app.route('/')
+@app.route('/dlink')
 def root():
     return redirect("/linking")
 
