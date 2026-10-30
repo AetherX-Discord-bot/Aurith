@@ -14,7 +14,7 @@ def check_user(user):
     url = "https://aurith.net/api/user/" + user
     response = requests.get(url, headers={'User-Agent': 'Aurith Arcade', 'Authorization': token}, timeout=5)
     if response.status_code == 200:
-        return json.load(f)  
+        return response.json  
     elif response.status_code == 404:
         print("User not found")
         return None

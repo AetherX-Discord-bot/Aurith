@@ -9,8 +9,8 @@ import asyncio
 
 def _gameloaderstart(user, data):
     response = requests.get(f"http://localhost:28944/check/{user}")
-    if response:
-        result = json.load(f)
+    if response.ok:
+        result = response.json()
     else:
         raise connections("THERE IS NO CONNECTION")
     if result["status"]:
@@ -39,7 +39,7 @@ def handle_message(content, ctx):
         return
     user = check_user(ctx.get("username")) # Or replace it with something else if it's not a server Aurith runs on...
     if user:
-        if user.get("banned"):
+        if user["banned"]:
             asyncio.create_task(reply("You are banned from Aurith"))
         else:
             _gameloaderstart(user, data)
