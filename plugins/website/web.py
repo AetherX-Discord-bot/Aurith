@@ -730,23 +730,23 @@ def start_web():
 
     @app.errorhandler(403)
     def err403(error):
-        return flask.send_from_directory("HTML/errors", "403.html")
+        return flask.send_from_directory("HTML/errors", "403.html"), 403
     
     @app.errorhandler(404)
     def err404(error):
-        return flask.send_from_directory("HTML/errors", "404.html")
+        return flask.send_from_directory("HTML/errors", "404.html"), 404
 
     @app.errorhandler(501)
     def err501(error):
-        return flask.send_from_directory("HTML/errors", "501.html")
+        return flask.send_from_directory("HTML/errors", "501.html"), 501
 
     @app.errorhandler(410)
     def err410(error):
-        return flask.send_from_directory("HTML/errors", "410.html")
+        return flask.send_from_directory("HTML/errors", "410.html"), 410
 
     @app.errorhandler(451)
     def err451(error):
-        return flask.send_from_directory("HTML/errors/hidden", "451.html")
+        return flask.send_from_directory("HTML/errors/hidden", "451.html"), 451
 
     # run in a thread so the main bot loop can continue
     def run_app():
