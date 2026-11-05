@@ -29,9 +29,11 @@ def start():
 
 def handle_message(content, ctx):
     gayme = content.lower().strip()
+    asyncio.create_task(reply(gayme))
     print(gayme)
     if gayme.startswith("!arcade "):
         gayme = gayme[8:]
+        asyncio.create_task(reply(gayme))
         if not gayme:
             gayme = "games"        
         data = gayme.split(" ")        

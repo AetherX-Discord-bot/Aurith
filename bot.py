@@ -141,8 +141,8 @@ async def start_bot():
         await ws.send(f"login|{CONFIG.get('username')}|{CONFIG.get('password')}|\n")
         end5 = time.perf_counter()
         start6 = time.perf_counter()
-        await ws.send("join|general|\n")
-        #await ws.send("msg|I'm online|\n")
+        await ws.send("join|@expiemaid|\n")
+        await ws.send("msg|I'm online|\n")
         end6 = time.perf_counter()
         print(f"""
             It took {round((time.perf_counter() - start) * 1000, 3)} MS to start completely:
