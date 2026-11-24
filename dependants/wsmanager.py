@@ -3,7 +3,10 @@ import websockets
 
 _servers = {
     "official": {
-        "uri": "ws://startendo.org:7071",
+        "uri": "ws://144.217.26.87:7071",
+    },
+    "aurith proxy": {
+        "uri": "wss://auc.aurith.net",
     },
 }
 

@@ -41,10 +41,10 @@ def get_configured_credentials():
     return username, password
 
 CONFIG = {
-    "webonly": False,
+    "webonly": False, #I will set it to true again when Startendo removes the server again... hopefully i keep it like that and this itch that i cant scratch goes away.
     "username": get_configured_credentials()[0] or "default_bot",
     "password": get_configured_credentials()[1] or "default_password",
-    "server": "startendo.org:7071", # CHANGE TO YOUR OWN SERVER OR CONTACT ME TO HOST ANOTHER INSTANCE OF THE BOT
+    "server": "auc.aurith.net:80", # CHANGE TO YOUR OWN SERVER OR CONTACT ME TO HOST ANOTHER INSTANCE OF THE BOT, this is a proxy for AUC, the actual server is at startendo.org:7071
 }
 
 console_thread = None
@@ -116,6 +116,9 @@ async def start_bot():
     plugin_manager = load_plugins()
     end3 = time.perf_counter()
     start4 = time.perf_counter()
+    if CONFIG["webonly"]:
+        while True:
+            time.sleep(1)
     ws = await get_connection()
     end4 = time.perf_counter()
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
@@ -141,8 +144,8 @@ async def start_bot():
         await ws.send(f"login|{CONFIG.get('username')}|{CONFIG.get('password')}|\n")
         end5 = time.perf_counter()
         start6 = time.perf_counter()
-        await ws.send("join|@expiemaid|\n")
-        await ws.send("msg|I'm online|\n")
+        await ws.send("join|general|\n")
+        #await ws.send("msg|I'm online|\n")
         end6 = time.perf_counter()
         print(f"""
             It took {round((time.perf_counter() - start) * 1000, 3)} MS to start completely:

@@ -187,6 +187,8 @@ def start_web():
                 resp.set_cookie('au_platform', platform, max_age=60*60*24*30)
             return resp
 
+        #return flask.send_from_directory("HTML", "thanks.html")
+
         return flask.render_template_string('''
         <html>
         <body>
