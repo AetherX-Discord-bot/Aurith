@@ -1,5 +1,6 @@
 _AMPBackupManifest.ampjson
 .trash
+.venv
 venv
 __pycache__
 dependents/__pycache__/*
