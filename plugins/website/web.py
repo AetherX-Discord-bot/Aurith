@@ -3,6 +3,8 @@ import os
 import time
 import threading
 import logging
+import asyncio
+from logging import critical, info, warning, error
 import sqlite3
 import hashlib
 from dotenv import load_dotenv
@@ -17,6 +19,25 @@ BOT_API_PORT = 7871
 _api_rate_limit_states = {}
 DISCORD_API_URL="https://localhost:7872"
 VERIFICATION_TOKENS = ["fbf2bf04-47c4-4d89-8a4c-a2d9eb1d6fa4|notbeingusedafterthissection|399999920374052784235782304870129385612487937830925743975799943256984371028473089746655"]
+
+PFP_BASE_URL = "https://expiemaid.net/IMAGES/hidden/outsideitems/bro,thisismyfriendsdrawings,pleasedontstealthemforanythingthatisntaurithorwhatnot/"
+
+PFP_OPTIONS = [
+    "envelope.jpeg",
+    "garland.jpeg",
+    "lucky.jpeg",
+    "plane.jpeg",
+    "ribbon.jpeg",
+    "tag.jpeg"
+]
+
+def _pfp_url(user_id):
+    index = int(
+        hashlib.sha256(str(user_id).encode()).hexdigest(),
+        16
+    ) % len(PFP_OPTIONS)
+
+    return PFP_BASE_URL + PFP_OPTIONS[index]
 
 def _setup_database():
     conn = sqlite3.connect('database.db')
@@ -122,7 +143,7 @@ def _profile_dict_from_row(row, include_private=False, include_webpage=False):
         'email': row['email'],
         'owner': bool(row['owner']),
         'banned': bool(row['banned']) or bool(row['aucbanned']) or bool(row['read_only']),
-        'gravatar': _gravatar_url(row['email'])
+        'gravatar': _gravatar_url(row['email']) if row['email'] else _pfp_url(row['id'])
     }
 
     discord_status_text = ""
@@ -139,7 +160,7 @@ def _profile_dict_from_row(row, include_private=False, include_webpage=False):
                 discord_status_text = f"{status}"
                 if activities:
                     discord_activities = "\nActivities: " + ", ".join(activities)
-                    print(discord_activities)
+                    info(discord_activities)
         except Exception as e:
             discord_status_text = f"Discord Status; Unable to fetch ({e})"
         profile["discstatus"] = discord_status_text
@@ -152,7 +173,7 @@ def _profile_dict_from_row(row, include_private=False, include_webpage=False):
 # "balls itchy"
 
 def start_web():
-    app = flask.Flask(__name__, template_folder="../HTML/TEMPLATES")
+    app = flask.Flask(__name__, template_folder="HTML/TEMPLATES")
 
     @app.route('/credits')
     def credits():
@@ -189,31 +210,7 @@ def start_web():
 
         #return flask.send_from_directory("HTML", "thanks.html")
 
-        return flask.render_template_string('''
-        <html>
-        <body>
-          <h1>Welcome to Aurith!</h1>
-
-          <p>Aurith is a profile bot for Aurorachat as it does not have profiles yet...</p>
-
-            <h2 style="display:inline;">Check a profile</h2>
-
-            <form method="post">
-            <label>Username: <input name="username"></label><br>
-            <label>
-                Platform:
-                <select name="platform">
-                    <option value="AU">AU</option>
-                    <option value="Discord">Discord</option>
-                </select>
-            </label><br>
-            <button type="submit">View</button>
-        </form>
-
-          <iframe src="/credits" style="border:none;width:100%;height:400px;"></iframe>
-        </body>
-        </html>
-        ''')
+        return flask.send_from_directory("HTML", "root.html")
 
     @app.route('/rules')
     def rules():
@@ -237,32 +234,7 @@ def start_web():
 
     @app.route('/license')
     def license():
-        return flask.render_template_string('''
-            MIT License
-            <br>
-            Copyright (c) 2026 expiemaid
-            <br>
-            Permission is hereby granted, free of charge, to any person obtaining a copy
-            of this software and associated documentation files (the "Software"), to deal
-            in the Software without restriction, including without limitation the rights
-            to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-            copies of the Software, and to permit persons to whom the Software is
-            furnished to do so, subject to the following conditions: credit must be 
-            attributed to all contributors that have worked on Aurith and the software
-            must not be used to scrape messages from AuroraChat servers to identify
-            users without their explicit consent and must include a data deletion option.
-            <br>
-            The above copyright notice and this permission notice shall be included in all
-            copies or substantial portions of the Software.
-            <br>
-            THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-            IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-            FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-            AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-            LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-            OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-            SOFTWARE.
-        ''')
+        return flask.send_file("FILES/license", mimetype="text/plain", as_attachment=False)
 
     @app.route('/profile')
     def profile():
@@ -274,45 +246,9 @@ def start_web():
         if d == 451:
             return flask.abort(451)
         elif not d:
-            return flask.render_template_string('<html><body><p>No profile found for {{u}}</p><p><a href="/">Back</a></p></body></html>', u=username), 404
+            return flask.render_template("no_profile.html", u=username), 404
         else:
-            return flask.render_template_string('''
-            <html>
-            <head>
-            <title>Profile for {{p.display or (p.au_username or p.discord_username)}}</title>
-            <link rel="stylesheet" type="text/css" href="/css/profiles.css">
-            <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
-            <script>
-            ( function() {
-              function init() {
-                Gravatar.init();
-              }
-              if( document.readyState !== 'loading') {
-                init();
-              } else {
-                document.addEventListener( 'DOMContentLoaded', init );
-              }
-            } )();
-            </script>
-            </head>
-            <body>
-            <h1></h1>
-            <h2 class="profile-title">{{p.display or (p.au_username or p.discord_username)}}</h2>
-            <img src="{{p.gravatar}}" alt="avatar" class="hovercard"><br>
-            <b class="label">AU username:</b> {{p.au_username}}<br>
-            {% if p.discord_username %}
-            <b class="label">Discord username:</b> {{p.discord_username}}<br>
-            {% endif %}
-            {% if p.bio %}
-            <b class="label">Bio:</b> {{p.bio}}<br>
-            {% endif %}
-            {% if p.friend_code_3ds %}
-            <b class="label">Friend code:</b> {{p.friend_code_3ds}}<br>
-            {% endif %}
-            <button><a href="/">Back</a></button>
-            </body>
-            </html>
-            ''', p=d)
+            return flask.render_template("profile.html", p=d)
 
     @app.route('/user/<string:username>')
     def public_user(username):
@@ -321,45 +257,9 @@ def start_web():
         if d == 451 or d == 410:
             return flask.abort(451)
         elif not d:
-            return flask.render_template_string('<html><body><p>No profile found for {{u}}</p><p><a href="/">Back</a></p></body></html>', u=username), 404
+            return flask.render_template("no_profile.html", u=username), 404
         else:
-            return flask.render_template_string('''
-            <html>
-            <html>
-            <head>
-            <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
-            <script>
-            ( function() {
-              function init() {
-                Gravatar.init();
-              }
-              if( document.readyState !== 'loading') {
-                init();
-              } else {
-                document.addEventListener( 'DOMContentLoaded', init );
-              }
-            } )();
-            </script>
-            <title>Profile for {{p.display or (p.au_username or p.discord_username)}}</title>
-            <link rel="stylesheet" type="text/css" href="/css/profiles.css">
-            </head>
-            <body>
-            <h1></h1>
-            <h2 class="profile-title">{{p.display or (p.au_username or p.discord_username)}}</h2>
-            <img src="{{p.gravatar}}" alt="avatar" class="hovercard"><br>
-            <b class="label">AU username:</b> {{p.au_username}}<br>
-            {% if p.discord_username %}
-            <b class="label">Discord username:</b> {{p.discord_username}}<br>
-            {% endif %}
-            {% if p.bio %}
-            <b class="label">Bio:</b> {{p.bio}}<br>
-            {% endif %}
-            {% if p.friend_code_3ds %}
-            <b class="label">Friend code:</b> {{p.friend_code_3ds}}<br>
-            {% endif %}
-            </body>
-            </html>
-            ''', p=d)
+            return flask.render_template("profile.html", p=d)
 
     # I dont even understand what REST API I just made... Or any of the code :sob:
     @app.route('/api/user/<string:username>', methods=['GET', 'POST'])
@@ -432,7 +332,7 @@ def start_web():
                 _api_rate_limit_states[rate_limit_key] = now
                 cursor.execute("UPDATE tokens SET last_used=? WHERE TOKEN=?", (int(now), token))
                 conn.commit()
-                print(f"API request for user {username} with token {token_row[0]} (developer: {token_row[1]}), client_ip={client_ip}")
+                info(f"API request for user {username} with token {token_row[0]} (developer: {token_row[1]}), client_ip={client_ip}")
             else:
                 # invalid token still counts under IP fallback limit to prevent abuse.
                 rate_limit_key = f"ip:{client_ip}"
@@ -463,11 +363,11 @@ def start_web():
             if flask.request.method == 'POST':
                 # require write access for updates
                 if not token_row:
-                    print(f"Denied update attempt for user {username} with invalid token from client {client_ip}")
+                    warning(f"Denied update attempt for user {username} with invalid token from client {client_ip}")
                     return flask.jsonify({"error": "invalid token"}), 403
 
                 if not bool(token_row[3]):
-                    print(f"Denied update attempt for user {username} with token {token_row[0]} (developer: {token_row[1]}) from client {client_ip} due to insufficient permissions")
+                    warning(f"Denied update attempt for user {username} with token {token_row[0]} (developer: {token_row[1]}) from client {client_ip} due to insufficient permissions")
                     return flask.jsonify({"error": "write permission required"}), 403
 
                 data = flask.request.get_json(silent=True)
@@ -510,7 +410,7 @@ def start_web():
 
                 row, _ = _get_user_row_by_name(username)
                 updated = _profile_dict_from_row(row, bool(token_row[4]))
-                print(f"Updated user {username} via API token {token_row[0]} (developer: {token_row[1]}) from client {client_ip}, fields updated: {list(update_fields.keys())}") # Temporary logging for external developer updates
+                warning(f"Updated user {username} via API token {token_row[0]} (developer: {token_row[1]}) from client {client_ip}, fields updated: {list(update_fields.keys())}") # Temporary logging for external developer updates
                 return flask.jsonify({"success": True, "user": updated})
 
             return flask.jsonify(d)
@@ -576,7 +476,7 @@ def start_web():
         secret_token = os.getenv("personal_token")
         token = flask.request.args.get("token")
         if token != secret_token:
-            print(f"{client_ip} failed to get the userbase with {token}")
+            critical(f"{client_ip} failed to get the userbase with {token}")
             return flask.jsonify({"error": "invalid token"}), 403
 
         conn = sqlite3.connect('database.db')
@@ -593,7 +493,7 @@ def start_web():
                 'pointless_hexadecimal': row[12],
             })
         
-        print(f'{client_ip} has gotten {{"users": users}}')
+        critical(f'{client_ip} has gotten {{"users": users}}')
         return flask.jsonify({"users": users})
 
     @app.route('/api/internal/databasepokestaff')
@@ -617,7 +517,7 @@ def start_web():
                 'description': row[2]
             })
         
-        print(f"{client_ip} has accessed internal pokestaff database")
+        critical(f"{client_ip} has accessed internal pokestaff database")
         return flask.jsonify({"pokestaff": pokestaff})
 
     @app.route('/api/internal/data/usage', methods=['POST'])
@@ -672,12 +572,12 @@ def start_web():
 
         data = flask.request.get_json(silent=True) or {}
         message = data.get("message")
-        reply(message)
+        asyncio.create_task((message))
 
         if not message:
             return flask.jsonify({"error": "missing message"}), 400
 
-        reply(message)
+        asyncio.create_task((message))
         return flask.jsonify({"ok": True})
 
 
@@ -687,31 +587,31 @@ def start_web():
             return flask.jsonify({"error": "invalid token"}), 403
 
         data = flask.request.get_json(silent=True) or {}
-        print(data)
+        critical(data)
         message = data.get("message")
-        print(message)
+        critical(message)
 
         if not message:
             return flask.jsonify({"error": "missing message"}), 400
 
-        reply(message)
+        asyncio.create_task((message))
         return flask.jsonify({"ok": True})
 
     @app.route('/api/webhooks/kofi', methods=['POST'])
     def webhook_kofi():
         raw = flask.request.form.get("data")
         if not raw:
-            print("NO DATA")
+            critical("NO DATA")
             return flask.jsonify({"error": "missing data"}), 400
 
         try:
             payload = json.loads(raw)
         except:
-            print("INVALID JSON")
+            critical("INVALID JSON")
             return flask.jsonify({"error": "invalid json"}), 400
 
         if payload.get("type") != "Donation":
-            print("NOT DONATION")
+            critical("NOT DONATION")
             return flask.jsonify({"ok": True, "ignored": True}), 200
 
         name = payload.get("from_name", "Someone")
@@ -722,11 +622,11 @@ def start_web():
 
         message = f"{name} has donated {amount} {currency}".strip()
         if not payload.get("is_public"):
-            print(f"{payload.get('is_public')} has donated {amount} {currency} (hidden)".strip())
+            critical(f"{payload.get('is_public')} has donated {amount} {currency} (hidden)".strip())
         else:
-            print(message)
+            critical(message)
 
-        reply(message)
+        asyncio.create_task((message))
 
         return flask.jsonify({"ok": True})
 
@@ -759,8 +659,13 @@ def start_web():
         except Exception:
             pass
         logging.getLogger('werkzeug').setLevel(logging.ERROR)
+        #logging.warning(f"ROOT PATH: {app.root_path}")
+        #logging.warning(
+        #    f"TEMPLATE PATH: {os.path.abspath(os.path.join(app.root_path, 'HTML/TEMPLATES'))}"
+        #)
         app.run(host='0.0.0.0', port=BOT_API_PORT, debug=False, use_reloader=False)
 
+    
     t = threading.Thread(target=run_app, daemon=True)
     _setup_database()
     t.start()
