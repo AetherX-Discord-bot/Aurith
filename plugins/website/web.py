@@ -18,9 +18,9 @@ cursor = None
 BOT_API_PORT = 7871
 _api_rate_limit_states = {}
 DISCORD_API_URL="https://localhost:7872"
-VERIFICATION_TOKENS = ["fbf2bf04-47c4-4d89-8a4c-a2d9eb1d6fa4|notbeingusedafterthissection|399999920374052784235782304870129385612487937830925743975799943256984371028473089746655"]
+# VERIFICATION_TOKENS = ["fbf2bf04-47c4-4d89-8a4c-a2d9eb1d6fa4|notbeingusedafterthissection|399999920374052784235782304870129385612487937830925743975799943256984371028473089746655"]
 
-PFP_BASE_URL = "https://expiemaid.net/IMAGES/hidden/outsideitems/bro,thisismyfriendsdrawings,pleasedontstealthemforanythingthatisntaurithorwhatnot/"
+PFP_BASE_URL = "https://expiemaid.net/IMAGES/hidden/outsideitems/mirage/"
 
 PFP_OPTIONS = [
     "envelope.jpeg",
@@ -71,24 +71,24 @@ def _setup_database():
     conn.close()
     return
 
-def _check_token(req):
-    token = (
-        req.headers.get("Authorization")
-        or req.args.get("token")
-    )
-
-    body_json = req.get_json(silent=True) or {}
-    token = token or body_json.get("token")
-
-    form_data = req.form.get("data")
-    if form_data:
-        try:
-            inner = json.loads(form_data)
-            token = token or inner.get("verification_token") or inner.get("token")
-        except:
-            pass
-
-    return token in VERIFICATION_TOKENS
+#def _check_token(req):
+#    token = (
+#        req.headers.get("Authorization")
+#        or req.args.get("token")
+#    )
+#
+#    body_json = req.get_json(silent=True) or {}
+#    token = token or body_json.get("token")
+#
+#    form_data = req.form.get("data")
+#    if form_data:
+#        try:
+#            inner = json.loads(form_data)
+#            token = token or inner.get("verification_token") or inner.get("token")
+#        except:
+#            pass
+#
+#    return token in VERIFICATION_TOKENS
 
 def _normalize_fc(fc):
     if not fc:
@@ -565,70 +565,70 @@ def start_web():
 
         return flask.jsonify({"message": "Usage data incremented successfully", "bot_name": bot_name, "new_usage_count": new_count})
     
-    @app.route('/api/webhook/chat', methods=['POST'])
-    def webhook_chat():
-        if not _check_token(flask.request):
-            return flask.jsonify({"error": "invalid token"}), 403
-
-        data = flask.request.get_json(silent=True) or {}
-        message = data.get("message")
-        asyncio.create_task((message))
-
-        if not message:
-            return flask.jsonify({"error": "missing message"}), 400
-
-        asyncio.create_task((message))
-        return flask.jsonify({"ok": True})
-
-
-    @app.route('/api/webhook/console', methods=['POST'])
-    def webhook_console():
-        if not _check_token(flask.request):
-            return flask.jsonify({"error": "invalid token"}), 403
-
-        data = flask.request.get_json(silent=True) or {}
-        critical(data)
-        message = data.get("message")
-        critical(message)
-
-        if not message:
-            return flask.jsonify({"error": "missing message"}), 400
-
-        asyncio.create_task((message))
-        return flask.jsonify({"ok": True})
-
-    @app.route('/api/webhooks/kofi', methods=['POST'])
-    def webhook_kofi():
-        raw = flask.request.form.get("data")
-        if not raw:
-            critical("NO DATA")
-            return flask.jsonify({"error": "missing data"}), 400
-
-        try:
-            payload = json.loads(raw)
-        except:
-            critical("INVALID JSON")
-            return flask.jsonify({"error": "invalid json"}), 400
-
-        if payload.get("type") != "Donation":
-            critical("NOT DONATION")
-            return flask.jsonify({"ok": True, "ignored": True}), 200
-
-        name = payload.get("from_name", "Someone")
-        if not payload.get("is_public"):
-            name = "Anonymous"
-        amount = payload.get("amount", "0.00")
-        currency = payload.get("currency", "")
-
-        message = f"{name} has donated {amount} {currency}".strip()
-        if not payload.get("is_public"):
-            critical(f"{payload.get('is_public')} has donated {amount} {currency} (hidden)".strip())
-        else:
-            critical(message)
-
-        asyncio.create_task((message))
-
-        return flask.jsonify({"ok": True})
+    #@app.route('/api/webhook/chat', methods=['POST'])
+    #def webhook_chat():
+    #    if not _check_token(flask.request):
+    #        return flask.jsonify({"error": "invalid token"}), 403
+#
+    #    data = flask.request.get_json(silent=True) or {}
+    #    message = data.get("message")
+    #    asyncio.create_task(reply(message))
+#
+    #    if not message:
+    #        return flask.jsonify({"error": "missing message"}), 400
+#
+    #    asyncio.create_task(reply(message))
+    #    return flask.jsonify({"ok": True})
+#
+#
+    #@app.route('/api/webhook/console', methods=['POST'])
+    #def webhook_console():
+    #    if not _check_token(flask.request):
+    #        return flask.jsonify({"error": "invalid token"}), 403
+#
+    #    data = flask.request.get_json(silent=True) or {}
+    #    critical(data)
+    #    message = data.get("message")
+    #    critical(message)
+#
+    #    if not message:
+    #        return flask.jsonify({"error": "missing message"}), 400
+#
+    #    asyncio.create_task(reply(message))
+    #    return flask.jsonify({"ok": True})
+#
+    #@app.route('/api/webhooks/kofi', methods=['POST'])
+    #def webhook_kofi():
+    #    raw = flask.request.form.get("data")
+    #    if not raw:
+    #        critical("NO DATA")
+    #        return flask.jsonify({"error": "missing data"}), 400
+#
+    #    try:
+    #        payload = json.loads(raw)
+    #    except:
+    #        critical("INVALID JSON")
+    #        return flask.jsonify({"error": "invalid json"}), 400
+#
+    #    if payload.get("type") != "Donation":
+    #        critical("NOT DONATION")
+    #        return flask.jsonify({"ok": True, "ignored": True}), 200
+#
+    #    name = payload.get("from_name", "Someone")
+    #    if not payload.get("is_public"):
+    #        name = "Anonymous"
+    #    amount = payload.get("amount", "0.00")
+    #    currency = payload.get("currency", "")
+#
+    #    message = f"{name} has donated {amount} {currency}".strip()
+    #    if not payload.get("is_public"):
+    #        critical(f"{payload.get('is_public')} has donated {amount} {currency} (hidden)".strip())
+    #    else:
+    #        critical(message)
+#
+    #    asyncio.create_task(reply(message))
+#
+    #    return flask.jsonify({"ok": True})
 
     @app.errorhandler(403)
     def err403(error):

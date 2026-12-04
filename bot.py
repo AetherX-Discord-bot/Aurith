@@ -44,7 +44,7 @@ CONFIG = {
     "webonly": False, #I will set it to true again when Startendo removes the server again... hopefully i keep it like that and this itch that i cant scratch goes away.
     "username": get_configured_credentials()[0] or "default_bot",
     "password": get_configured_credentials()[1] or "default_password",
-    "server": "auc.aurith.net:80", # CHANGE TO YOUR OWN SERVER OR CONTACT ME TO HOST ANOTHER INSTANCE OF THE BOT, this is a proxy for AUC, the actual server is at startendo.org:7071
+    "server": "chatterbox.aurith.net:80", # CHANGE TO YOUR OWN SERVER OR CONTACT ME TO HOST ANOTHER INSTANCE OF THE BOT, this is a proxy for AUC, the actual server is at startendo.org:7071
 }
 
 console_thread = None
@@ -145,6 +145,7 @@ async def start_bot():
         end5 = time.perf_counter()
         start6 = time.perf_counter()
         await ws.send("join|general|\n")
+        await ws.send("platform|Bot|\n")
         #await ws.send("msg|I'm online|\n")
         end6 = time.perf_counter()
         print(f"""

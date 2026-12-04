@@ -2,6 +2,9 @@ import asyncio
 import websockets
 
 _servers = {
+    "test-official": {
+        "uri": "ws://localhost:7077",
+    },
     "official": {
         "uri": "ws://144.217.26.87:7071",
     },
