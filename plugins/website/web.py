@@ -20,7 +20,7 @@ _api_rate_limit_states = {}
 DISCORD_API_URL="https://localhost:7872"
 # VERIFICATION_TOKENS = ["fbf2bf04-47c4-4d89-8a4c-a2d9eb1d6fa4|notbeingusedafterthissection|399999920374052784235782304870129385612487937830925743975799943256984371028473089746655"]
 
-PFP_BASE_URL = "https://expiemaid.net/IMAGES/hidden/outsideitems/mirage/"
+PFP_BASE_URL = "https://expiemaid.net/IMAGES/hidden/outsideitems/mirage/" # These are drawings from a friend, they made these drawings as default profile pictures for Chatterbox, I have their permission to use them
 
 PFP_OPTIONS = [
     "envelope.jpeg",
@@ -332,7 +332,7 @@ def start_web():
                 _api_rate_limit_states[rate_limit_key] = now
                 cursor.execute("UPDATE tokens SET last_used=? WHERE TOKEN=?", (int(now), token))
                 conn.commit()
-                info(f"API request for user {username} with token {token_row[0]} (developer: {token_row[1]}), client_ip={client_ip}")
+                info(f"API request for user {username} with token {token_row[0]} (developer: {token_row[1]}), client_ip={client_ip}") # type: ignore
             else:
                 # invalid token still counts under IP fallback limit to prevent abuse.
                 rate_limit_key = f"ip:{client_ip}"
