@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>
+        Profile for {{ p.display or (p.au_username or p.discord_username) }}
+    </title>
+    <link rel="stylesheet" type="text/css" href="https://expiemaid.net/CSS/root/css.css">
+    <link rel="stylesheet" type="text/css" href="https://expiemaid.net/CSS/fullsite/css.css">
+
+    <script src="https://www.gravatar.com/js/hovercards/hovercards.min.js"></script>
+    <script>
+    (function() {
+        function init() {
+            Gravatar.init();
+        }
+
+        if (document.readyState !== 'loading') {
+            init();
+        } else {
+            document.addEventListener('DOMContentLoaded', init);
+        }
+    })();
+    </script>
+</head>
+<body>
+    <img src="{{ p.gravatar }}" id="icon" alt="avatar" class="hovercard"><br>
+
+    <h2 class="profile-title">
+        {{ p.display or (p.au_username or p.discord_username) }}
+    </h2>
+
+    <b class="label">
+        AU username:</b> {{ p.au_username }}
+    <br>
+
+    {% if p.discord_username %}
+        <b class="label">
+            Discord username: </b> <a href="https://discord.com/users/{{ p.discord_id }}">{{ p.discord_username }}</a>
+        <br>
+    {% endif %}
+
+    {% if p.bio %}
+        <b class="label">
+            Bio:</b> {{ p.bio }}
+        <br>
+    {% endif %}
+
+    {% if p.friend_code_3ds %}
+        <b class="label">
+            Friend code:</b> {{ p.friend_code_3ds }}
+        <br>
+    {% endif %}
+
+    <button onclick="location.href='/'">
+        Back
+    </button>
+</body>
+</html>

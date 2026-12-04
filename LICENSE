@@ -1,6 +1,6 @@
-MIT License
+Custom Software License
 
-Copyright (c) 2026 Lmutt090
+Copyright (c) 2026 expiemaid
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -12,6 +12,8 @@ attributed to all contributors that have worked on Aurith and the software
 must not be used to scrape messages from AuroraChat servers to identify
 users without their explicit consent and must include a data deletion option.
 
+Permission is not granted for the images linked in plugins/website/web.py on lines 23-32, these are images that I have explicit permission by the artist to use as of Nov 30th 2026, as of which, is the day said images was made. If the user wishes for permission from said artist, they can contact them on Discord at https://discord.com/users/713705431637164062
+
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
@@ -22,3 +24,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+For any questions about the software, please email contact@aether-x.org or contact expiemaid on discord at https://discord.com/users/1286383453016686705

@@ -1,0 +1,9 @@
+Plugins are what extends functionality of Aurith outside of commands.
+Commands are great and all for one-time interactions or whatever but they arn't great if they need follow-up messages!
+
+The DEVS file is the file that lists the developers of the plugin.
+The INFO file is the file that lists information about the plugin.
+The OPTIONAL file is the optional plugins that dont need to run but would expand functionality.
+The REQUIREMENTS file is the required plugins for it to run, be it for API calls, or database functions.
+
+It is suggested to add `from logging import info, warning, error, critical` to your imports as print() will not work for them.

@@ -1,48 +1,20 @@
-from dependants.request import send_request
-import os
-from dotenv import load_dotenv
-from pathlib import Path
+import asyncio
+from dependants.wsmanager import get_connection
 
-# Load .env from the directory the script is run from
-load_dotenv(dotenv_path=Path(os.getcwd()) / ".env")
+async def sendmessage(message):
+    ws = await get_connection()
+    await ws.send(f"msg|{message}|\n")
+    return True
 
-CONFIG = {
-    "owner": os.getenv("owner") or "default_owner",
-    "username": os.getenv("username") or "default_bot",
-    "password": os.getenv("password") or "default_pass",
-    "rawchat_key": os.getenv("rawchat_key") or None,
-    "platform": "BOT",
-}
+async def reply(text, alias=1):
+    if "\n" in text:
+        text = text.replace("\n", "%0a")
+    await sendmessage(text)
+    return
 
-def reply(text, consolechat=False, raw=False):
-    if CONFIG.get("rawchat_key"):
-        if raw:
-            payload = {
-                "cmd": "RAWCHAT",
-                "rawkey": CONFIG["rawchat_key"],
-                "content": f'{text}',
-                "platform": CONFIG["platform"]
-            }
-        elif consolechat:
-            payload = {
-                "cmd": "RAWCHAT",
-                "rawkey": CONFIG["rawchat_key"],
-                "content": f'~Aurith\'s Dev~ {CONFIG["owner"]}: {text}',
-                "platform": CONFIG["platform"]
-            }
-        else:
-            payload = {
-                "cmd": "RAWCHAT",
-                "rawkey": CONFIG["rawchat_key"],
-                "content": f'~Bot~ {CONFIG["username"]}: {text}',
-                "platform": CONFIG["platform"]
-            }
-    else:
-        payload = {
-            "cmd": "CHAT",
-            "content": text,
-            "username": CONFIG["username"],
-            "password": CONFIG["password"],
-            "platform": CONFIG["platform"]
-        }
-    send_request(payload)
+
+def changeroom(pocki):
+    return
+
+def set_message_sender():
+    return

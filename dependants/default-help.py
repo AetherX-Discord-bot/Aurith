@@ -1,14 +1,15 @@
 from dependants.reply import reply
 from dependants.loader import commands
+import asyncio
 
 # base variables that the loader expects
-info = "Shows this help message for all commands"
-hidden = True
+INFO = "Shows this help message for all commands"
+HIDDEN = True
 
 # optional triggers (your loader already checks COMMANDS or COMMAND)
-COMMANDS = ["at help", "at commands"]
+COMMANDS = ["help", "commands"]
 
-def run(ctx):
+async def run(ctx):
     """
     ctx is the dictionary your loader passes:
     {"username": ..., "platform": ..., "receiver": ...}
@@ -26,5 +27,4 @@ def run(ctx):
             msg += f"/{trigger} - {desc}\n"
 
     # now send the message using your reply function or print
-    print(f"[HELP] Requested by {ctx['username']}:")
-    print(msg)
+    await reply(msg)

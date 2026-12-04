@@ -4,7 +4,8 @@ import sys
 import time
 import secrets
 import hashlib
-from dependants.reply import reply
+from dependants.reply import reply, changeroom
+from v6.requests import v6send_request
 
 def console_input_loop(event: threading.Event):
     """Read lines from the console and send them to chat while `event` is set."""
@@ -117,14 +118,46 @@ def console_input_loop(event: threading.Event):
                 except Exception as e:
                     print(f"Error adding pokestaff: {e}")
         elif line.lower().strip() == '/at':
-            reply(input('Say what?'), False)
+            reply(input('Say what?'), 1)
         elif line.lower().strip() == '/rc-car':
-            reply(input('Say what?'), False, True)
-        elif line.lower().strip() == '/flee':
-            reply("Lmutt090 has fleed, no EXP has been gained", False, True)
-        elif line.lower().strip() == '/appear':
-            reply("A wild Sylveon has appeared! \nIt's Rainy Day (Lmutt090)", False, True)
-        elif line.lower().strip() == '/encounter':
-            reply("Yall have encountered a wild Sylveon! \nAparrently it's name is Rainy Day (Lmutt090)", False, True)
+            reply(input('Say what?'), 2)
+        elif line.lower().strip().startswith("/"):
+            if line.lower().strip() == '/suicide':
+                reply(line, 3)
+                reply("Rainy day commited die", 1)
+            elif line.lower().strip() == '/flee':
+                reply("Lmutt090 has fleed, no EXP has been gained")
+            elif line.lower().strip() == '/appear':
+                reply("A wild Sylveon has appeared! \nIt's Rainy Day (Lmutt090)")
+            elif line.lower().strip() == '/encounter':
+                reply("Yall have encountered a wild Sylveon! \nAparrently it's name is Rainy Day (Lmutt090)")
+            elif line.lower().strip().startswith("/room"):
+                reply(line, 3)
+                args = line.lower().strip()[6:].strip()
+
+                if args:
+                    changeroom(args)
+                else:
+                    response = v6send_request("", "rooms")
+
+                    parts = response.text.split("|")
+
+                    try:
+                        room_count = int(parts[0])
+                    except:
+                        reply("Failed to parse room list.")
+                        return
+
+                    rooms = parts[1:]
+
+                    if not rooms:
+                        reply("No rooms found.")
+                        return
+
+                    room_list = "\n".join(f"- {room}" for room in rooms)
+
+                    reply(f"Rooms ({len(rooms)}):\n{room_list}")
+            else:
+                reply(line, 2)
         else:
-            reply(line, True)
+            reply(line, 3)

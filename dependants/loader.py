@@ -1,15 +1,20 @@
 import os
 import importlib
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+COMMANDS_DIR = BASE_DIR / "commands"
+
 
 def _load_commands():
     commands_list = []
     helpcommand = importlib.import_module("dependants.default-help")
     try:
-        for file in os.listdir("commands"):
+        for file in os.listdir(COMMANDS_DIR):
             if not file.endswith(".py") or file == "__init__.py":
                 continue
 
-            filepath = os.path.join("commands", file)
+            filepath = os.path.join(COMMANDS_DIR, file)
             with open(filepath, "r", encoding="utf-8") as f:
                 content = f.read()
 
