@@ -138,6 +138,7 @@ def _profile_dict_from_row(row, include_private=False, include_webpage=False):
         'display': row['display'],
         'au_username': row['AUusername'],
         'discord_username': row['Discordusername'],
+        'discord_id': row['discord_id'],
         'bio': row['bio'],
         'friend_code_3ds': _normalize_fc(row['friend_code_3ds']),
         'email': row['email'],
