@@ -35,7 +35,7 @@
 
     {% if p.discord_username %}
         <b class="label">
-            Discord username: </b> {{ p.discord_username }}
+            Discord username: </b> <a href="https://discord.com/users/{{ p.discord_id }}">{{ p.discord_username }}</a>
         <br>
     {% endif %}
 
